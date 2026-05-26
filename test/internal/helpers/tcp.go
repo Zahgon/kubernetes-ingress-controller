@@ -2,9 +2,6 @@ package helpers
 
 import (
 	"context"
-	"errors"
-	"fmt"
-	"io"
 	"net"
 	"sync"
 )
@@ -24,108 +21,36 @@ type TCPProxy struct {
 	mu sync.RWMutex
 }
 
-func NewTCPProxy(destination string) (*TCPProxy, error) {
-	listener, err := net.Listen("tcp", "localhost:0")
-	if err != nil {
-		return nil, fmt.Errorf("failed to listen: %w", err)
-	}
-	return &TCPProxy{
-		destination:                destination,
-		address:                    listener.Addr().String(),
-		listener:                   listener,
-		shouldHandleNewConnections: true,
-	}, nil
-}
+func NewTCPProxy(destination string) (*TCPProxy, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // Run starts connections accepting loop and blocks until the context is canceled.
-func (p *TCPProxy) Run(ctx context.Context) error {
-	go func() {
-		<-ctx.Done()
-		_ = p.listener.Close()
-	}()
-
-	for {
-		c, err := p.listener.Accept()
-		if err != nil {
-			if errors.Is(err, net.ErrClosed) {
-				return nil
-			}
-			return fmt.Errorf("failed to accept connection: %w", err)
-		}
-
-		if !p.shouldHandleConnections() {
-			_ = c.Close()
-			continue
-		}
-
-		go p.handleConnection(c, p.newInterruptSignalCh())
-	}
-}
+func (p *TCPProxy) Run(ctx context.Context) error { _ = "STUB: not implemented"; return nil }
 
 // Address returns the address of the proxy.
 func (p *TCPProxy) Address() string {
-	return p.address
+	_ = "STUB: not implemented"
+
+	// StopHandlingConnections stops handling connections by interrupting all existing connections and immediately closing
+	// new connections.
+	return ""
 }
 
-// StopHandlingConnections stops handling connections by interrupting all existing connections and immediately closing
-// new connections.
-func (p *TCPProxy) StopHandlingConnections() {
-	p.mu.Lock()
-	defer p.mu.Unlock()
+func (p *TCPProxy) StopHandlingConnections() { _ = "STUB: not implemented"; return }
 
-	// Interrupt all connections.
-	for _, ch := range p.interruptSignalChs {
-		close(ch)
-	}
-	p.interruptSignalChs = nil
+// Interrupt all connections.
 
-	// Ensure no new connections are accepted.
-	p.shouldHandleNewConnections = false
-}
+// Ensure no new connections are accepted.
 
 // StartHandlingConnections starts handling new connections.
-func (p *TCPProxy) StartHandlingConnections() {
-	p.mu.Lock()
-	defer p.mu.Unlock()
-	p.shouldHandleNewConnections = true
-}
+func (p *TCPProxy) StartHandlingConnections() { _ = "STUB: not implemented"; return }
 
 func (p *TCPProxy) handleConnection(src net.Conn, interruptSignalCh chan struct{}) {
-	defer func() {
-		_ = src.Close()
-	}()
-
-	dst, err := net.Dial("tcp", p.destination)
-	if err != nil {
-		return
-	}
-	defer func() {
-		_ = dst.Close()
-	}()
-
-	copyDoneCh := make(chan struct{}, 2)
-	go p.copy(dst, src, copyDoneCh)
-	go p.copy(src, dst, copyDoneCh)
-
-	select {
-	case <-copyDoneCh:
-	case <-interruptSignalCh:
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
-func (p *TCPProxy) copy(dst, src net.Conn, doneCh chan struct{}) {
-	_, _ = io.Copy(dst, src)
-	doneCh <- struct{}{}
-}
+func (p *TCPProxy) copy(dst, src net.Conn, doneCh chan struct{}) { _ = "STUB: not implemented"; return }
 
-func (p *TCPProxy) shouldHandleConnections() bool {
-	p.mu.RLock()
-	defer p.mu.RUnlock()
-	return p.shouldHandleNewConnections
-}
+func (p *TCPProxy) shouldHandleConnections() bool { _ = "STUB: not implemented"; return false }
 
-func (p *TCPProxy) newInterruptSignalCh() chan struct{} {
-	ch := make(chan struct{})
-	p.interruptSignalChs = append(p.interruptSignalChs, ch)
-	return ch
-}
+func (p *TCPProxy) newInterruptSignalCh() chan struct{} { _ = "STUB: not implemented"; return nil }

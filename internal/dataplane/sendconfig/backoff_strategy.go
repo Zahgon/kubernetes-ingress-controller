@@ -2,13 +2,11 @@ package sendconfig
 
 import (
 	"context"
-	"fmt"
 
 	"github.com/go-logr/logr"
 	"github.com/samber/mo"
 
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/adminapi"
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/logging"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/metrics"
 )
 
@@ -17,11 +15,13 @@ type UpdateSkippedDueToBackoffStrategyError struct {
 }
 
 func NewUpdateSkippedDueToBackoffStrategyError(explanation string) UpdateSkippedDueToBackoffStrategyError {
-	return UpdateSkippedDueToBackoffStrategyError{explanation: explanation}
+	_ = "STUB: not implemented"
+	return *new(UpdateSkippedDueToBackoffStrategyError)
 }
 
 func (e UpdateSkippedDueToBackoffStrategyError) Error() string {
-	return fmt.Sprintf("update skipped due to a backoff strategy not being satisfied: %s", e.explanation)
+	_ = "STUB: not implemented"
+	return ""
 }
 
 // UpdateStrategyWithBackoff decorates any UpdateStrategy to respect a passed adminapi.UpdateBackoffStrategy.
@@ -36,11 +36,8 @@ func NewUpdateStrategyWithBackoff(
 	backoffStrategy adminapi.UpdateBackoffStrategy,
 	logger logr.Logger,
 ) UpdateStrategyWithBackoff {
-	return UpdateStrategyWithBackoff{
-		decorated:       decorated,
-		backoffStrategy: backoffStrategy,
-		logger:          logger,
-	}
+	_ = "STUB: not implemented"
+	return *new(UpdateStrategyWithBackoff)
 }
 
 // Update will ensure that the decorated UpdateStrategy.Update is called only when an underlying
@@ -51,24 +48,13 @@ func NewUpdateStrategyWithBackoff(
 // When the update is successful, it returns the number of bytes sent to the DataPlane or mo.None when
 // it's impossible to determine the number of bytes sent e.g. for dbmode (deck) strategy.
 func (s UpdateStrategyWithBackoff) Update(ctx context.Context, targetContent ContentWithHash) (n mo.Option[int], err error) {
-	if canUpdate, whyNot := s.backoffStrategy.CanUpdate(targetContent.Hash); !canUpdate {
-		return mo.None[int](), NewUpdateSkippedDueToBackoffStrategyError(whyNot)
-	}
-	n, err = s.decorated.Update(ctx, targetContent)
-	if err != nil {
-		s.logger.V(logging.DebugLevel).Info("Update failed, registering it for backoff strategy", "reason", err.Error())
-		s.backoffStrategy.RegisterUpdateFailure(err, targetContent.Hash)
-		return mo.None[int](), err
-	}
-
-	s.backoffStrategy.RegisterUpdateSuccess()
-	return n, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (s UpdateStrategyWithBackoff) MetricsProtocol() metrics.Protocol {
-	return s.decorated.MetricsProtocol()
+	_ = "STUB: not implemented"
+	return *new(metrics.Protocol)
 }
 
-func (s UpdateStrategyWithBackoff) Type() string {
-	return fmt.Sprintf("WithBackoff(%s)", s.decorated.Type())
-}
+func (s UpdateStrategyWithBackoff) Type() string { _ = "STUB: not implemented"; return "" }

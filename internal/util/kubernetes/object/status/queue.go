@@ -35,34 +35,19 @@ type QueueOption func(*Queue)
 
 // WithBufferSize sets the buffer size of the underlying channels that will be
 // created for object kinds.
-func WithBufferSize(size int) QueueOption {
-	return func(q *Queue) {
-		q.subscriptionBufferSize = size
-	}
-}
+func WithBufferSize(size int) QueueOption { _ = "STUB: not implemented"; return *new(QueueOption) }
 
 // NewQueue provides a new Queue object which can be used to
 // publish status update events or subscribe to those events.
-func NewQueue(opts ...QueueOption) *Queue {
-	q := &Queue{
-		subscriptionBufferSize: DefaultBufferSize,
-		subscriptions:          make(map[string][]chan event.GenericEvent),
-	}
-	for _, opt := range opts {
-		opt(q)
-	}
-
-	return q
-}
+func NewQueue(opts ...QueueOption) *Queue { _ = "STUB: not implemented"; return nil }
 
 // Publish emits a GenericEvent for the provided objects that indicates to
 // subscribers that the status of that object needs to be updated.
 // It's a no-op if there are no subscriptions for the object kind.
 func (q *Queue) Publish(obj client.Object) {
+	_ = "STUB: not implemented"
 	// Publish the event to all subscribers.
-	for _, ch := range q.getSubscriptionsForKind(obj.GetObjectKind().GroupVersionKind()) {
-		ch <- event.GenericEvent{Object: obj}
-	}
+	return
 }
 
 // Subscribe provides a consumer channel where generic events for the provided
@@ -71,22 +56,19 @@ func (q *Queue) Publish(obj client.Object) {
 //
 // Please note every call to Subscribe will create a new subscription channel.
 func (q *Queue) Subscribe(gvk schema.GroupVersionKind) chan event.GenericEvent {
-	return q.createSubscriptionForKind(gvk)
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // createSubscriptionForKind creates a new subscription channel for the provided object GVK and returns it.
 func (q *Queue) createSubscriptionForKind(gvk schema.GroupVersionKind) chan event.GenericEvent {
-	newSubscriptionCh := make(chan event.GenericEvent, q.subscriptionBufferSize)
-	q.lock.Lock()
-	defer q.lock.Unlock()
-	q.subscriptions[gvk.String()] = append(q.subscriptions[gvk.String()], newSubscriptionCh)
-	return newSubscriptionCh
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // getSubscriptionsForKind returns all the subscription channels for the provided object GVK.
 // It may return nil if there are no subscriptions for the object kind.
 func (q *Queue) getSubscriptionsForKind(gvk schema.GroupVersionKind) []chan event.GenericEvent {
-	q.lock.RLock()
-	defer q.lock.RUnlock()
-	return q.subscriptions[gvk.String()]
+	_ = "STUB: not implemented"
+	return nil
 }

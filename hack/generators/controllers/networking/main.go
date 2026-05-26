@@ -4,9 +4,6 @@ import (
 	"bytes"
 	"fmt"
 	"os"
-	"text/template"
-
-	"github.com/Masterminds/sprig/v3"
 )
 
 // -----------------------------------------------------------------------------
@@ -320,22 +317,7 @@ func main() {
 // -----------------------------------------------------------------------------
 
 // header produces a skeleton of the controller file to be generated.
-func header() (*bytes.Buffer, error) {
-	buf := new(bytes.Buffer)
-
-	boilerPlate, err := os.ReadFile("../../hack/boilerplate.go.txt")
-	if err != nil {
-		return nil, err
-	}
-
-	_, err = buf.Write(boilerPlate)
-	if err != nil {
-		return nil, err
-	}
-
-	_, err = buf.WriteString(headerTemplate)
-	return buf, err
-}
+func header() (*bytes.Buffer, error) { _ = "STUB: not implemented"; return nil, nil }
 
 // -----------------------------------------------------------------------------
 // Generator
@@ -358,26 +340,7 @@ type necessary struct {
 
 // generate generates a controller/input/<controller>.go Kubernetes controller
 // for every supported type populated in the list.
-func (needed necessary) generate() error {
-	contents, err := header()
-	if err != nil {
-		return err
-	}
-
-	for _, t := range *needed.types {
-		if err := t.generate(contents); err != nil {
-			return err
-		}
-	}
-
-	for _, r := range *needed.rbacs {
-		if err := r.generate(contents); err != nil {
-			return err
-		}
-	}
-
-	return os.WriteFile(outputFile, contents.Bytes(), 0o600)
-}
+func (needed necessary) generate() error { _ = "STUB: not implemented"; return nil }
 
 type typeNeeded struct {
 	Group   string
@@ -433,13 +396,7 @@ type ProgrammedConditionConfiguration struct {
 	CustomUnknownMessage string
 }
 
-func (t *typeNeeded) generate(contents *bytes.Buffer) error {
-	tmpl, err := template.New("controller").Funcs(sprig.TxtFuncMap()).Parse(controllerTemplate)
-	if err != nil {
-		return err
-	}
-	return tmpl.Execute(contents, t)
-}
+func (t *typeNeeded) generate(contents *bytes.Buffer) error { _ = "STUB: not implemented"; return nil }
 
 // rbacNeeded represents a resource that we only require RBAC permissions for.
 type rbacNeeded struct {
@@ -448,13 +405,7 @@ type rbacNeeded struct {
 	RBACVerbs []string
 }
 
-func (r *rbacNeeded) generate(contents *bytes.Buffer) error {
-	tmpl, err := template.New("rbac").Funcs(sprig.TxtFuncMap()).Parse(rbacTemplate)
-	if err != nil {
-		return err
-	}
-	return tmpl.Execute(contents, r)
-}
+func (r *rbacNeeded) generate(contents *bytes.Buffer) error { _ = "STUB: not implemented"; return nil }
 
 // -----------------------------------------------------------------------------
 // Templates

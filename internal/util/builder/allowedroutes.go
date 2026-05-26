@@ -7,19 +7,16 @@ import (
 )
 
 func NewAllowedRoutesFromSameNamespaces() *gatewayapi.AllowedRoutes {
-	return &gatewayapi.AllowedRoutes{
-		Namespaces: NewRouteNamespaces().FromSame().Build(),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func NewAllowedRoutesFromAllNamespaces() *gatewayapi.AllowedRoutes {
-	return &gatewayapi.AllowedRoutes{
-		Namespaces: NewRouteNamespaces().FromAll().Build(),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func NewAllowedRoutesFromSelectorNamespace(selector *metav1.LabelSelector) *gatewayapi.AllowedRoutes {
-	return &gatewayapi.AllowedRoutes{
-		Namespaces: NewRouteNamespaces().FromSelector(selector).Build(),
-	}
+	_ = "STUB: not implemented"
+	return nil
 }

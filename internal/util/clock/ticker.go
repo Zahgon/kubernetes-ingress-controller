@@ -11,30 +11,16 @@ const (
 	initialTickerDuration = 1000 * time.Hour
 )
 
-func NewTicker() *TimeTicker {
-	return &TimeTicker{
-		ticker: time.NewTicker(initialTickerDuration),
-	}
-}
+func NewTicker() *TimeTicker { _ = "STUB: not implemented"; return nil }
 
-func NewTickerWithDuration(d time.Duration) *TimeTicker {
-	return &TimeTicker{
-		ticker: time.NewTicker(d),
-	}
-}
+func NewTickerWithDuration(d time.Duration) *TimeTicker { _ = "STUB: not implemented"; return nil }
 
 type TimeTicker struct {
 	ticker *time.Ticker
 }
 
-func (t *TimeTicker) Stop() {
-	t.ticker.Stop()
-}
+func (t *TimeTicker) Stop() { _ = "STUB: not implemented"; return }
 
-func (t *TimeTicker) Channel() <-chan time.Time {
-	return t.ticker.C
-}
+func (t *TimeTicker) Channel() <-chan time.Time { _ = "STUB: not implemented"; return nil }
 
-func (t *TimeTicker) Reset(d time.Duration) {
-	t.ticker.Reset(d)
-}
+func (t *TimeTicker) Reset(d time.Duration) { _ = "STUB: not implemented"; return }

@@ -35,6 +35,4 @@ type TLSClientConfig struct {
 	KeyFile string
 }
 
-func (c TLSClientConfig) IsZero() bool {
-	return c == TLSClientConfig{}
-}
+func (c TLSClientConfig) IsZero() bool { _ = "STUB: not implemented"; return false }

@@ -2,12 +2,9 @@ package manager
 
 import (
 	"context"
-	"fmt"
 
 	"k8s.io/client-go/rest"
 	"sigs.k8s.io/controller-runtime/pkg/client"
-
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/util"
 )
 
 // TypeMetaSettingClient decorates client.Client so that it populates the TypeMeta field of the
@@ -17,7 +14,8 @@ type TypeMetaSettingClient struct {
 }
 
 func NewTypeMetaSettingClient(c client.Client) TypeMetaSettingClient {
-	return TypeMetaSettingClient{Client: c}
+	_ = "STUB: not implemented"
+	return *new(TypeMetaSettingClient)
 }
 
 // Get retrieves an object from the Kubernetes API server and populates the TypeMeta field of the object.
@@ -27,21 +25,12 @@ func (c TypeMetaSettingClient) Get(
 	obj client.Object,
 	opts ...client.GetOption,
 ) error {
-	if err := c.Client.Get(ctx, key, obj, opts...); err != nil {
-		return err
-	}
-	if err := util.PopulateTypeMeta(obj, c.Scheme()); err != nil {
-		return fmt.Errorf("failed to populate type meta: %w", err)
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
 // newManagerClient generates a controller-runtime client and wraps it in our override decorator.
 func newManagerClient(config *rest.Config, options client.Options) (client.Client, error) {
-	base, err := client.New(config, options)
-	if err != nil {
-		return nil, err
-	}
-	metaSetter := NewTypeMetaSettingClient(base)
-	return metaSetter, nil
+	_ = "STUB: not implemented"
+	return *new(client.Client), nil
 }

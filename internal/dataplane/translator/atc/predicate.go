@@ -2,9 +2,6 @@ package atc
 
 import (
 	"errors"
-	"fmt"
-	"strconv"
-	"strings"
 )
 
 type FieldType int
@@ -68,20 +65,13 @@ var _ Literal = StringLiteral("")
 // StringLiteral is a string Literal.
 type StringLiteral string
 
-func (l StringLiteral) Type() LiteralType {
-	return LiteralTypeString
-}
+func (l StringLiteral) Type() LiteralType { _ = "STUB: not implemented"; return *new(LiteralType) }
 
 func (l StringLiteral) String() string {
-	str := string(l)
-	// replace the escape characters: '\', '\n', '\t', '\r', '\"'
-	str = strings.ReplaceAll(str, "\\", "\\\\")
-	str = strings.ReplaceAll(str, "\"", "\\\"")
-	str = strings.ReplaceAll(str, "\n", "\\n")
-	str = strings.ReplaceAll(str, "\r", "\\r")
-	str = strings.ReplaceAll(str, "\t", "\\t")
+	_ = "STUB: not implemented"
 
-	return fmt.Sprintf("\"%s\"", str)
+	// replace the escape characters: '\', '\n', '\t', '\r', '\"'
+	return ""
 }
 
 var _ Literal = IntLiteral(0)
@@ -89,13 +79,9 @@ var _ Literal = IntLiteral(0)
 // IntLiteral is an integer Literal.
 type IntLiteral int
 
-func (l IntLiteral) Type() LiteralType {
-	return LiteralTypeInt
-}
+func (l IntLiteral) Type() LiteralType { _ = "STUB: not implemented"; return *new(LiteralType) }
 
-func (l IntLiteral) String() string {
-	return strconv.Itoa(int(l))
-}
+func (l IntLiteral) String() string { _ = "STUB: not implemented"; return "" }
 
 // Predicate is an expression consisting of two arguments and a comparison operator. Kong's expression router evaluates
 // these to true or false.
@@ -106,17 +92,10 @@ type Predicate struct {
 }
 
 // Expression returns a string representation of a Predicate.
-func (p Predicate) Expression() string {
-	lhs := p.field.String()
-	op := string(p.op)
-	rhs := p.value.String()
-	return fmt.Sprintf("%s %s %s", lhs, op, rhs)
-}
+func (p Predicate) Expression() string { _ = "STUB: not implemented"; return "" }
 
 // IsEmpty returns true if a Predicate has no value to compare against.
-func (p Predicate) IsEmpty() bool {
-	return p.value == nil
-}
+func (p Predicate) IsEmpty() bool { _ = "STUB: not implemented"; return false }
 
 var (
 	ErrTypeNotMatch    = errors.New("type does not match on sides of predicate")
@@ -125,116 +104,59 @@ var (
 
 // NewPredicate generates a single predicate.
 func NewPredicate(lhs LHS, op BinaryOperator, rhs Literal) (Predicate, error) {
+	_ = "STUB: not implemented"
 	// Check for predicates on string fields.
-	if lhs.FieldType() == FieldTypeString {
-		if rhs.Type() != LiteralTypeString {
-			return Predicate{}, ErrTypeNotMatch
-		}
-		if op == OpGreaterThan || op == OpGreaterEqual || op == OpLessThan || op == OpLessEqual {
-			return Predicate{}, ErrOperatorInvalid
-		}
-	}
-	// Check for predicates on integer fields.
-	if lhs.FieldType() == FieldTypeInt {
-		if rhs.Type() != LiteralTypeInt {
-			return Predicate{}, ErrTypeNotMatch
-		}
-		if op == OpContains || op == OpPrefixMatch || op == OpSuffixMatch || op == OpRegexMatch {
-			return Predicate{}, ErrOperatorInvalid
-		}
-	}
-	return Predicate{
-		field: lhs,
-		op:    op,
-		value: rhs,
-	}, nil
+	return *new(Predicate), nil
 }
 
+// Check for predicates on integer fields.
+
 func NewPredicateNetProtocol(op BinaryOperator, value string) Predicate {
-	return Predicate{
-		field: FieldNetProtocol,
-		op:    op,
-		value: StringLiteral(value),
-	}
+	_ = "STUB: not implemented"
+	return *new(Predicate)
 }
 
 func NewPredicateHTTPPath(op BinaryOperator, value string) Predicate {
-	return Predicate{
-		field: FieldHTTPPath,
-		op:    op,
-		value: StringLiteral(value),
-	}
+	_ = "STUB: not implemented"
+	return *new(Predicate)
 }
 
 func NewPrediacteHTTPHost(op BinaryOperator, value string) Predicate {
-	return Predicate{
-		field: FieldHTTPHost,
-		op:    op,
-		value: StringLiteral(value),
-	}
+	_ = "STUB: not implemented"
+	return *new(Predicate)
 }
 
 func NewPredicateHTTPMethod(op BinaryOperator, value string) Predicate {
-	return Predicate{
-		field: FieldHTTPMethod,
-		op:    op,
-		value: StringLiteral(value),
-	}
+	_ = "STUB: not implemented"
+	return *new(Predicate)
 }
 
 func NewPredicateHTTPHeader(key string, op BinaryOperator, value string) Predicate {
-	return Predicate{
-		field: HTTPHeaderField{
-			HeaderName: key,
-		},
-		op:    op,
-		value: StringLiteral(value),
-	}
+	_ = "STUB: not implemented"
+	return *new(Predicate)
 }
 
 func NewPredicateTLSSNI(op BinaryOperator, value string) Predicate {
-	return Predicate{
-		field: FieldTLSSNI,
-		op:    op,
-		value: StringLiteral(value),
-	}
+	_ = "STUB: not implemented"
+	return *new(Predicate)
 }
 
 func NewPredicateHTTPQuery(key string, op BinaryOperator, value string) Predicate {
-	return Predicate{
-		field: HTTPQueryField{
-			QueryParamName: key,
-		},
-		op:    op,
-		value: StringLiteral(value),
-	}
+	_ = "STUB: not implemented"
+	return *new(Predicate)
 }
 
 func NewPredicateHTTPPathSingleSegment(index int, op BinaryOperator, value string) Predicate {
-	return Predicate{
-		field: HTTPPathSingleSegmentField{
-			Index: index,
-		},
-		op:    op,
-		value: StringLiteral(value),
-	}
+	_ = "STUB: not implemented"
+	return *new(Predicate)
 }
 
 func NewPredicateHTTPPathSegmentInterval(start, end int, op BinaryOperator, value string) Predicate {
-	return Predicate{
-		field: HTTPPathSegmentIntervalField{
-			Start: start,
-			End:   end,
-		},
-		op:    op,
-		value: StringLiteral(value),
-	}
+	_ = "STUB: not implemented"
+	return *new(Predicate)
 }
 
 func NewPredicateHTTPPathSegmentLength(op BinaryOperator, value int) Predicate {
-	return Predicate{
-		field: FieldHTTPPathSegmentsLen,
-		op:    op,
-		value: IntLiteral(value),
-	}
+	_ = "STUB: not implemented"
+	return *new(Predicate)
 }

@@ -2,7 +2,6 @@ package translator
 
 import (
 	"context"
-	"errors"
 
 	"github.com/blang/semver/v4"
 	"github.com/go-logr/logr"
@@ -73,17 +72,8 @@ func NewFeatureFlags(
 	supportRedirectPlugin bool,
 	combinedServicesFromDifferentHTTPRoutes bool,
 ) FeatureFlags {
-	return FeatureFlags{
-		ReportConfiguredKubernetesObjects:       updateStatusFlag,
-		ExpressionRoutes:                        dpconf.ShouldEnableExpressionRoutes(routerFlavor),
-		EnterpriseEdition:                       enterpriseEdition,
-		FillIDs:                                 featureGates.Enabled(managercfg.FillIDsFeature),
-		RewriteURIs:                             featureGates.Enabled(managercfg.RewriteURIsFeature),
-		KongServiceFacade:                       featureGates.Enabled(managercfg.KongServiceFacadeFeature),
-		KongCustomEntity:                        featureGates.Enabled(managercfg.KongCustomEntityFeature),
-		CombinedServicesFromDifferentHTTPRoutes: combinedServicesFromDifferentHTTPRoutes,
-		SupportRedirectPlugin:                   supportRedirectPlugin,
-	}
+	_ = "STUB: not implemented"
+	return *new(FeatureFlags)
 }
 
 // SchemaServiceProvider returns a kong schema service required for translating custom entities.
@@ -138,28 +128,11 @@ func NewTranslator(
 	schemaServiceProvider SchemaServiceProvider,
 	config Config,
 ) (*Translator, error) {
-	failuresCollector := failures.NewResourceFailuresCollector(logger)
-
-	// If the feature flag is enabled, create a new collector for translated objects.
-	var translatedObjectsCollector *ObjectsCollector
-	if featureFlags.ReportConfiguredKubernetesObjects {
-		translatedObjectsCollector = NewObjectsCollector()
-	}
-
-	return &Translator{
-		logger:                     logger,
-		storer:                     storer,
-		workspace:                  workspace,
-		kongVersion:                kongVersion,
-		featureFlags:               featureFlags,
-		schemaServiceProvider:      schemaServiceProvider,
-		failuresCollector:          failuresCollector,
-		translatedObjectsCollector: translatedObjectsCollector,
-		clusterDomain:              config.ClusterDomain,
-		enableDrainSupport:         config.EnableDrainSupport,
-		gatewayControllerName:      config.GatewayControllerName,
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// If the feature flag is enabled, create a new collector for translated objects.
 
 // -----------------------------------------------------------------------------
 // Translator - Public Methods
@@ -180,128 +153,56 @@ type KongConfigBuildingResult struct {
 
 // UpdateCache updates the store cache used by the translator.
 // This method can be used to swap the cache with another one (e.g. the last valid snapshot).
-func (t *Translator) UpdateCache(c store.CacheStores) {
-	t.storer.UpdateCache(c)
-}
+func (t *Translator) UpdateCache(c store.CacheStores) { _ = "STUB: not implemented"; return }
 
 // BuildKongConfig creates a Kong configuration from Ingress and Custom resources
 // defined in Kubernetes.
 func (t *Translator) BuildKongConfig() KongConfigBuildingResult {
-	ctx := context.Background()
-
-	// Translate and merge all rules together from all Kubernetes API sources
-	ingressRules := mergeIngressRules(
-		t.ingressRulesFromIngressV1(),
-		t.ingressRulesFromTCPIngressV1beta1(),
-		t.ingressRulesFromUDPIngressV1beta1(),
-		t.ingressRulesFromHTTPRoutes(),
-		t.ingressRulesFromUDPRoutes(),
-		t.ingressRulesFromTCPRoutes(),
-		t.ingressRulesFromTLSRoutes(),
-		t.ingressRulesFromGRPCRoutes(),
-	)
-
-	// populate any Kubernetes Service objects relevant objects and get the
-	// services to be skipped because of annotations inconsistency
-	servicesToBeSkipped := ingressRules.populateServices(t.logger, t.storer, t.failuresCollector, t.translatedObjectsCollector)
-
-	// add the routes and services to the state
-	var result kongstate.KongState
-
-	// generate Upstreams and Targets from service defs
-	// update ServiceNameToServices with resolved ports (translating any name references to their number, as Kong
-	// services require a number)
-	result.Upstreams, ingressRules.ServiceNameToServices = t.getUpstreams(ingressRules.ServiceNameToServices)
-
-	for key, service := range ingressRules.ServiceNameToServices {
-		// if the service doesn't need to be skipped, then add it to the
-		// list of services.
-		if _, ok := servicesToBeSkipped[key]; !ok {
-			result.Services = append(result.Services, service)
-		}
-	}
-
-	// merge KongIngress with Routes, Services and Upstream
-	result.FillOverrides(t.logger, t.storer, t.failuresCollector, t.kongVersion)
-
-	// generate consumers and credentials
-	result.FillConsumersAndCredentials(t.logger, t.storer, t.failuresCollector)
-	for i := range result.Consumers {
-		t.registerSuccessfullyTranslatedObject(&result.Consumers[i].K8sKongConsumer)
-	}
-
-	// generate vaults
-	result.FillVaults(t.logger, t.storer, t.failuresCollector)
-	for i := range result.Vaults {
-		t.registerSuccessfullyTranslatedObject(result.Vaults[i].K8sKongVault)
-	}
-
-	// process consumer groups
-	result.FillConsumerGroups(t.logger, t.storer)
-	for i := range result.ConsumerGroups {
-		t.registerSuccessfullyTranslatedObject(&result.ConsumerGroups[i].K8sKongConsumerGroup)
-	}
-
-	// process annotation plugins
-	result.FillPlugins(t.logger, t.storer, t.failuresCollector)
-	for i := range result.Plugins {
-		t.registerSuccessfullyTranslatedObject(result.Plugins[i].K8sParent)
-	}
-
-	// process custom entities
-	if t.featureFlags.KongCustomEntity {
-		result.FillCustomEntities(ctx, t.logger, t.storer, t.failuresCollector, t.schemaServiceProvider.GetSchemaService(), t.workspace)
-		// Register successcully translated KCEs to set the status of these KCEs.
-		for _, collection := range result.CustomEntities {
-			for i := range collection.Entities {
-				t.registerSuccessfullyTranslatedObject(collection.Entities[i].K8sKongCustomEntity)
-			}
-		}
-		// Update types of translated custom entities in the round of translation
-		// for dumping them from Kong gateway in config fetcher,
-		// because running full build of Kong configuration to get KongState is a heavy operation.
-		t.customEntityTypes = result.CustomEntityTypes()
-	}
-
-	// generate Certificates and SNIs
-	ingressCerts := t.getCerts(ingressRules.SecretNameToSNIs)
-	gatewayCerts := t.getGatewayCerts()
-	// note that ingress-derived certificates will take precedence over gateway-derived certificates for SNI assignment
-	var certIDsSeen certIDToMergedCertID
-	result.Certificates, certIDsSeen = mergeCerts(t.logger, ingressCerts, gatewayCerts)
-
-	// re-fill client certificate IDs of services after certificates are merged.
-	for i, s := range result.Services {
-		if s.ClientCertificate != nil && s.ClientCertificate.ID != nil {
-			certID := s.ClientCertificate.ID
-			mergedCertID := certIDsSeen[*certID]
-			result.Services[i].ClientCertificate = &kong.Certificate{
-				ID: kong.String(mergedCertID),
-			}
-		}
-	}
-
-	// populate CA certificates in Kong
-	result.CACertificates = t.getCACerts()
-
-	if t.licenseGetter != nil && t.featureFlags.EnterpriseEdition {
-		optionalLicense := t.licenseGetter.GetLicense()
-		if l, ok := optionalLicense.Get(); ok {
-			result.Licenses = append(result.Licenses, kongstate.License{License: l})
-		}
-	}
-
-	if t.featureFlags.FillIDs {
-		// generate IDs for Kong entities
-		result.FillIDs(t.logger, t.workspace)
-	}
-
-	return KongConfigBuildingResult{
-		KongState:                   &result,
-		TranslationFailures:         t.popTranslationFailures(),
-		ConfiguredKubernetesObjects: t.popConfiguredKubernetesObjects(),
-	}
+	_ = "STUB: not implemented"
+	return *new(KongConfigBuildingResult)
 }
+
+// Translate and merge all rules together from all Kubernetes API sources
+
+// populate any Kubernetes Service objects relevant objects and get the
+// services to be skipped because of annotations inconsistency
+
+// add the routes and services to the state
+
+// generate Upstreams and Targets from service defs
+// update ServiceNameToServices with resolved ports (translating any name references to their number, as Kong
+// services require a number)
+
+// if the service doesn't need to be skipped, then add it to the
+// list of services.
+
+// merge KongIngress with Routes, Services and Upstream
+
+// generate consumers and credentials
+
+// generate vaults
+
+// process consumer groups
+
+// process annotation plugins
+
+// process custom entities
+
+// Register successcully translated KCEs to set the status of these KCEs.
+
+// Update types of translated custom entities in the round of translation
+// for dumping them from Kong gateway in config fetcher,
+// because running full build of Kong configuration to get KongState is a heavy operation.
+
+// generate Certificates and SNIs
+
+// note that ingress-derived certificates will take precedence over gateway-derived certificates for SNI assignment
+
+// re-fill client certificate IDs of services after certificates are merged.
+
+// populate CA certificates in Kong
+
+// generate IDs for Kong entities
 
 // -----------------------------------------------------------------------------
 // Translator - Public Methods - Other Optional Features
@@ -309,15 +210,11 @@ func (t *Translator) BuildKongConfig() KongConfigBuildingResult {
 
 // InjectLicenseGetter sets a license getter to be used by the translator.
 func (t *Translator) InjectLicenseGetter(licenseGetter license.Getter) {
-	t.licenseGetter = licenseGetter
+	_ = "STUB: not implemented"
+	return
 }
 
-func (t *Translator) CustomEntityTypes() []string {
-	if t.featureFlags.KongCustomEntity {
-		return t.customEntityTypes
-	}
-	return nil
-}
+func (t *Translator) CustomEntityTypes() []string { _ = "STUB: not implemented"; return nil }
 
 // -----------------------------------------------------------------------------
 // Translator - Private Methods
@@ -325,23 +222,27 @@ func (t *Translator) CustomEntityTypes() []string {
 
 // registerTranslationFailure should be called when any Kubernetes object translation failure is encountered.
 func (t *Translator) registerTranslationFailure(reason string, causingObjects ...client.Object) {
-	t.failuresCollector.PushResourceFailure(reason, causingObjects...)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (t *Translator) popTranslationFailures() []failures.ResourceFailure {
-	return t.failuresCollector.PopResourceFailures()
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // registerSuccessfullyTranslatedObject should be called when any Kubernetes object is successfully translated.
 // It collects the object for reporting purposes.
 func (t *Translator) registerSuccessfullyTranslatedObject(obj client.Object) {
-	t.translatedObjectsCollector.Add(obj)
+	_ = "STUB: not implemented"
+	return
 }
 
 // popConfiguredKubernetesObjects provides a list of all the Kubernetes objects
 // that have been successfully translated as part of BuildKongConfig() call so far.
 func (t *Translator) popConfiguredKubernetesObjects() []client.Object {
-	return t.translatedObjectsCollector.Pop()
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // UnavailableSchemaService is a fake schema service used when no gateway admin API clients available.
@@ -351,9 +252,11 @@ type UnavailableSchemaService struct{}
 var _ kong.AbstractSchemaService = UnavailableSchemaService{}
 
 func (s UnavailableSchemaService) Get(_ context.Context, _ string) (kong.Schema, error) {
-	return nil, errors.New("schema service unavailable")
+	_ = "STUB: not implemented"
+	return *new(kong.Schema), nil
 }
 
 func (s UnavailableSchemaService) Validate(_ context.Context, _ kong.EntityType, _ any) (bool, string, error) {
-	return false, "", errors.New("schema service unavailable")
+	_ = "STUB: not implemented"
+	return false, "", nil
 }

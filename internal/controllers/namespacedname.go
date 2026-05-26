@@ -15,30 +15,28 @@ type OptionalNamespacedName struct {
 
 // NewOptionalNamespacedName creates a new OptionalNamespacedName with the provided value.
 func NewOptionalNamespacedName(onn mo.Option[k8stypes.NamespacedName]) OptionalNamespacedName {
-	return OptionalNamespacedName{onn}
+	_ = "STUB: not implemented"
+	return *new(OptionalNamespacedName)
 }
 
 // Get calls the underlying mo.Option.Get.
 func (onn OptionalNamespacedName) Get() (k8stypes.NamespacedName, bool) {
-	return onn.Option.Get()
+	_ = "STUB: not implemented"
+	return *
+
+	// IsPresent calls the underlying mo.Option.IsPresent.
+	new(k8stypes.NamespacedName), false
 }
 
-// IsPresent calls the underlying mo.Option.IsPresent.
-func (onn OptionalNamespacedName) IsPresent() bool {
-	return onn.Option.IsPresent()
-}
+func (onn OptionalNamespacedName) IsPresent() bool { _ = "STUB: not implemented"; return false }
 
 // Matches returns true if the OptionalNamespacedName is present and the provided object's
 // namespace and name match the OptionalNamespacedName's namespace and name.
 // It also returns true if the OptionalNamespacedName is not present as it is considered
 // to match everything.
 func (onn OptionalNamespacedName) Matches(obj client.Object) bool {
-	n, ok := onn.Option.Get()
-	if !ok {
-		return true
-	}
-
-	return n.Namespace == obj.GetNamespace() && n.Name == obj.GetName()
+	_ = "STUB: not implemented"
+	return false
 }
 
 // MatchesNN returns true if the OptionalNamespacedName is present and the provided
@@ -46,10 +44,6 @@ func (onn OptionalNamespacedName) Matches(obj client.Object) bool {
 // It also returns true if the OptionalNamespacedName is not present as it is considered
 // to match everything.
 func (onn OptionalNamespacedName) MatchesNN(nn k8stypes.NamespacedName) bool {
-	n, ok := onn.Option.Get()
-	if !ok {
-		return true
-	}
-
-	return n.Namespace == nn.Namespace && n.Name == nn.Name
+	_ = "STUB: not implemented"
+	return false
 }

@@ -7,11 +7,7 @@ import (
 
 	"github.com/go-logr/logr"
 	"github.com/kong/go-kong/kong"
-	"github.com/samber/lo"
 	"github.com/samber/mo"
-
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/logging"
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/util/clock"
 )
 
 const (
@@ -47,16 +43,14 @@ type AgentOpt func(*Agent)
 
 // WithInitialPollingPeriod sets the initial polling period for the license agent.
 func WithInitialPollingPeriod(initialPollingPeriod time.Duration) AgentOpt {
-	return func(a *Agent) {
-		a.initialPollingPeriod = initialPollingPeriod
-	}
+	_ = "STUB: not implemented"
+	return *new(AgentOpt)
 }
 
 // WithPollingPeriod sets the regular polling period for the license agent.
 func WithPollingPeriod(regularPollingPeriod time.Duration) AgentOpt {
-	return func(a *Agent) {
-		a.regularPollingPeriod = regularPollingPeriod
-	}
+	_ = "STUB: not implemented"
+	return *new(AgentOpt)
 }
 
 type Ticker interface {
@@ -67,11 +61,7 @@ type Ticker interface {
 
 // WithTicker sets the ticker in Agent. This is useful for testing.
 // Ticker doesn't define the period, it defines the implementation of ticking.
-func WithTicker(t Ticker) AgentOpt {
-	return func(a *Agent) {
-		a.ticker = t
-	}
-}
+func WithTicker(t Ticker) AgentOpt { _ = "STUB: not implemented"; return *new(AgentOpt) }
 
 // NewAgent creates a new license agent that retrieves a license from the given url once every given period.
 func NewAgent(
@@ -79,22 +69,11 @@ func NewAgent(
 	logger logr.Logger,
 	opts ...AgentOpt,
 ) *Agent {
-	a := &Agent{
-		logger:               logger,
-		konnectLicenseClient: konnectLicenseClient,
-		initialPollingPeriod: DefaultInitialPollingPeriod,
-		regularPollingPeriod: DefaultPollingPeriod,
-		// Note: the ticker defines the implementation of ticking, not the period.
-		ticker:    clock.NewTicker(),
-		startedCh: make(chan struct{}),
-	}
-
-	for _, opt := range opts {
-		opt(a)
-	}
-
-	return a
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// Note: the ticker defines the implementation of ticking, not the period.
 
 // Agent handles retrieving a Kong license and providing it to other KIC subsystems.
 type Agent struct {
@@ -113,120 +92,55 @@ type Agent struct {
 
 // NeedLeaderElection indicates if the Agent requires leadership to run. It always returns true.
 func (a *Agent) NeedLeaderElection() bool {
-	return true
+	_ = "STUB: not implemented"
+
+	// Start starts the Agent. It attempts to pull an initial license from upstream, and then polls for updates on a
+	// regular period, either the agent's initialPollingPeriod if it has not yet obtained a license or regularPollingPeriod if it has.
+	return false
 }
 
-// Start starts the Agent. It attempts to pull an initial license from upstream, and then polls for updates on a
-// regular period, either the agent's initialPollingPeriod if it has not yet obtained a license or regularPollingPeriod if it has.
-func (a *Agent) Start(ctx context.Context) error {
-	a.logger.V(logging.DebugLevel).Info("Starting license agent")
+func (a *Agent) Start(ctx context.Context) error { _ = "STUB: not implemented"; return nil }
 
-	err := a.reconcileLicenseWithKonnect(ctx)
-	if err != nil {
-		// If that happens, GetLicense() will return no license until we retrieve a valid one in polling.
-		a.logger.Error(err, "Could not retrieve license from upstream")
-	}
-
-	return a.runPollingLoop(ctx)
-}
+// If that happens, GetLicense() will return no license until we retrieve a valid one in polling.
 
 // GetLicense returns the agent's current license as a go-kong License struct. It omits the origin timestamps,
 // as Kong will auto-populate these when adding the license to its config database.
 // It's optional because we may not have retrieved a license yet.
-func (a *Agent) GetLicense() mo.Option[kong.License] {
-	a.logger.V(logging.DebugLevel).Info("Retrieving license from cache")
-	a.mutex.RLock()
-	defer a.mutex.RUnlock()
-
-	if cachedLicense, ok := a.cachedLicense.Get(); ok {
-		return mo.Some(kong.License{
-			ID:      lo.ToPtr(cachedLicense.ID),
-			Payload: lo.ToPtr(cachedLicense.Payload),
-		})
-	}
-
-	return mo.None[kong.License]()
-}
+func (a *Agent) GetLicense() mo.Option[kong.License] { _ = "STUB: not implemented"; return nil }
 
 // Started returns a channel which will be closed when the Agent has started.
 func (a *Agent) Started() <-chan struct{} {
-	return a.startedCh
-}
+	_ = "STUB: not implemented"
 
-// runPollingLoop updates the license on a regular period until the context is cancelled.
-// It will run at a faster period initially, and then switch to the regular period once a license is retrieved.
-func (a *Agent) runPollingLoop(ctx context.Context) error {
-	a.ticker.Reset(a.initialPollingPeriod)
-	defer a.ticker.Stop()
-
-	ch := a.ticker.Channel()
-	close(a.startedCh)
-	for {
-		select {
-		case <-ch:
-			a.logger.V(logging.DebugLevel).Info("Retrieving license from external service")
-			if err := a.reconcileLicenseWithKonnect(ctx); err != nil {
-				a.logger.Error(err, "Could not reconcile license with Konnect")
-			}
-			// Reset the ticker to run with the expected period which may change after we receive the license.
-			a.ticker.Reset(a.resolvePollingPeriod())
-		case <-ctx.Done():
-			a.logger.Info("Context done, shutting down license agent")
-			return ctx.Err()
-		}
-	}
-}
-
-func (a *Agent) resolvePollingPeriod() time.Duration {
-	// If we already have a license, start with the regular polling period (happy path) ...
-	if a.cachedLicense.IsPresent() {
-		return a.regularPollingPeriod
-	}
-	// ... otherwise, start with the initial polling period which is shorter by default (to get a license faster
-	// when it appears, e.g. when a user upgrades from Free to Enterprise tier).
-	return a.initialPollingPeriod
-}
-
-// reconcileLicenseWithKonnect retrieves a license from upstream and caches it if it is newer than the cached license or there is no cached license.
-func (a *Agent) reconcileLicenseWithKonnect(ctx context.Context) error {
-	retrievedLicenseOpt, err := a.retrieveLicenseFromUpstream(ctx)
-	if err != nil {
-		return err
-	}
-
-	retrievedLicense, retrievedLicenseOk := retrievedLicenseOpt.Get()
-	if !retrievedLicenseOk {
-		// If we get no license from Konnect, we cannot do anything.
-		a.logger.V(logging.DebugLevel).Info("No license found in Konnect")
-		return nil
-	}
-
-	if a.cachedLicense.IsAbsent() {
-		a.logger.V(logging.InfoLevel).Info("Caching initial license retrieved from the upstream",
-			"updated_at", retrievedLicense.UpdatedAt.String(),
-		)
-		a.updateCache(retrievedLicense)
-	} else if cachedLicense, ok := a.cachedLicense.Get(); ok && retrievedLicense.UpdatedAt.After(cachedLicense.UpdatedAt) {
-		a.logger.V(logging.InfoLevel).Info("Caching license retrieved from the upstream as it is newer than the cached one",
-			"cached_updated_at", cachedLicense.UpdatedAt.String(),
-			"retrieved_updated_at", retrievedLicense.UpdatedAt.String(),
-		)
-		a.updateCache(retrievedLicense)
-	} else {
-		a.logger.V(logging.DebugLevel).Info("License cache is up to date")
-	}
-
+	// runPollingLoop updates the license on a regular period until the context is cancelled.
+	// It will run at a faster period initially, and then switch to the regular period once a license is retrieved.
 	return nil
 }
 
-func (a *Agent) retrieveLicenseFromUpstream(ctx context.Context) (mo.Option[KonnectLicense], error) {
-	ctx, cancel := context.WithTimeout(ctx, PollingTimeout)
-	defer cancel()
-	return a.konnectLicenseClient.Get(ctx)
+func (a *Agent) runPollingLoop(ctx context.Context) error { _ = "STUB: not implemented"; return nil }
+
+// Reset the ticker to run with the expected period which may change after we receive the license.
+
+func (a *Agent) resolvePollingPeriod() time.Duration {
+	_ = "STUB: not implemented"
+	// If we already have a license, start with the regular polling period (happy path) ...
+	return *new(time.Duration)
 }
 
-func (a *Agent) updateCache(license KonnectLicense) {
-	a.mutex.Lock()
-	defer a.mutex.Unlock()
-	a.cachedLicense = mo.Some(license)
+// ... otherwise, start with the initial polling period which is shorter by default (to get a license faster
+// when it appears, e.g. when a user upgrades from Free to Enterprise tier).
+
+// reconcileLicenseWithKonnect retrieves a license from upstream and caches it if it is newer than the cached license or there is no cached license.
+func (a *Agent) reconcileLicenseWithKonnect(ctx context.Context) error {
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// If we get no license from Konnect, we cannot do anything.
+
+func (a *Agent) retrieveLicenseFromUpstream(ctx context.Context) (mo.Option[KonnectLicense], error) {
+	_ = "STUB: not implemented"
+	return nil, nil
+}
+
+func (a *Agent) updateCache(license KonnectLicense) { _ = "STUB: not implemented"; return }

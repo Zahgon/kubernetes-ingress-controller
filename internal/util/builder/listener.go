@@ -1,8 +1,6 @@
 package builder
 
 import (
-	"github.com/samber/lo"
-
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/gatewayapi"
 )
 
@@ -13,65 +11,44 @@ type ListenerBuilder struct {
 	listener gatewayapi.Listener
 }
 
-func NewListener(name string) *ListenerBuilder {
-	return &ListenerBuilder{
-		listener: gatewayapi.Listener{
-			Name: gatewayapi.SectionName(name),
-		},
-	}
-}
+func NewListener(name string) *ListenerBuilder { _ = "STUB: not implemented"; return nil }
 
 // Build returns the configured Listener.
 func (b *ListenerBuilder) Build() gatewayapi.Listener {
-	return b.listener
+	_ = "STUB: not implemented"
+
+	// IntoSlice returns the configured Listener in a slice.
+	return *new(gatewayapi.Listener)
 }
 
-// IntoSlice returns the configured Listener in a slice.
-func (b *ListenerBuilder) IntoSlice() []gatewayapi.Listener {
-	return []gatewayapi.Listener{b.listener}
-}
+func (b *ListenerBuilder) IntoSlice() []gatewayapi.Listener { _ = "STUB: not implemented"; return nil }
 
 func (b *ListenerBuilder) WithPort(port int) *ListenerBuilder {
-	b.listener.Port = gatewayapi.PortNumber(port)
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func (b *ListenerBuilder) HTTP() *ListenerBuilder {
-	b.listener.Protocol = gatewayapi.HTTPProtocolType
-	return b
-}
+func (b *ListenerBuilder) HTTP() *ListenerBuilder { _ = "STUB: not implemented"; return nil }
 
-func (b *ListenerBuilder) HTTPS() *ListenerBuilder {
-	b.listener.Protocol = gatewayapi.HTTPSProtocolType
-	return b
-}
+func (b *ListenerBuilder) HTTPS() *ListenerBuilder { _ = "STUB: not implemented"; return nil }
 
-func (b *ListenerBuilder) TLS() *ListenerBuilder {
-	b.listener.Protocol = gatewayapi.TLSProtocolType
-	return b
-}
+func (b *ListenerBuilder) TLS() *ListenerBuilder { _ = "STUB: not implemented"; return nil }
 
-func (b *ListenerBuilder) TCP() *ListenerBuilder {
-	b.listener.Protocol = gatewayapi.TCPProtocolType
-	return b
-}
+func (b *ListenerBuilder) TCP() *ListenerBuilder { _ = "STUB: not implemented"; return nil }
 
-func (b *ListenerBuilder) UDP() *ListenerBuilder {
-	b.listener.Protocol = gatewayapi.UDPProtocolType
-	return b
-}
+func (b *ListenerBuilder) UDP() *ListenerBuilder { _ = "STUB: not implemented"; return nil }
 
 func (b *ListenerBuilder) WithHostname(hostname string) *ListenerBuilder {
-	b.listener.Hostname = lo.ToPtr(gatewayapi.Hostname(hostname))
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (b *ListenerBuilder) WithAllowedRoutes(routes *gatewayapi.AllowedRoutes) *ListenerBuilder {
-	b.listener.AllowedRoutes = routes
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (b *ListenerBuilder) WithTLSConfig(tlsConfig *gatewayapi.GatewayTLSConfig) *ListenerBuilder {
-	b.listener.TLS = tlsConfig
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }

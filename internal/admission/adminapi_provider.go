@@ -18,78 +18,55 @@ type DefaultAdminAPIServicesProvider struct {
 }
 
 func NewDefaultAdminAPIServicesProvider(gatewaysProvider GatewayClientsProvider) *DefaultAdminAPIServicesProvider {
-	return &DefaultAdminAPIServicesProvider{gatewayClientsProvider: gatewaysProvider}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (p DefaultAdminAPIServicesProvider) GetConsumersService() (kong.AbstractConsumerService, bool) {
-	c, ok := p.designatedAdminAPIClient()
-	if !ok {
-		return nil, ok
-	}
-	return c.Consumers, true
+	_ = "STUB: not implemented"
+	return *new(kong.AbstractConsumerService), false
 }
 
 func (p DefaultAdminAPIServicesProvider) GetPluginsService() (kong.AbstractPluginService, bool) {
-	c, ok := p.designatedAdminAPIClient()
-	if !ok {
-		return nil, ok
-	}
-	return c.Plugins, true
+	_ = "STUB: not implemented"
+	return *new(kong.AbstractPluginService), false
 }
 
 func (p DefaultAdminAPIServicesProvider) GetConsumerGroupsService() (kong.AbstractConsumerGroupService, bool) {
-	c, ok := p.designatedAdminAPIClient()
-	if !ok {
-		return nil, ok
-	}
-	return c.ConsumerGroups, true
+	_ = "STUB: not implemented"
+	return *new(kong.AbstractConsumerGroupService), false
 }
 
 func (p DefaultAdminAPIServicesProvider) GetInfoService() (kong.AbstractInfoService, bool) {
-	c, ok := p.designatedAdminAPIClient()
-	if !ok {
-		return nil, ok
-	}
-	return c.Info, true
+	_ = "STUB: not implemented"
+	return *new(kong.AbstractInfoService), false
 }
 
 func (p DefaultAdminAPIServicesProvider) GetRoutesService() (kong.AbstractRouteService, bool) {
-	c, ok := p.designatedAdminAPIClient()
-	if !ok {
-		return nil, ok
-	}
-	return c.Routes, true
+	_ = "STUB: not implemented"
+	return *new(kong.AbstractRouteService), false
 }
 
 func (p DefaultAdminAPIServicesProvider) GetVaultsService() (kong.AbstractVaultService, bool) {
-	c, ok := p.designatedAdminAPIClient()
-	if !ok {
-		return nil, ok
-	}
-	return c.Vaults, true
+	_ = "STUB: not implemented"
+	return *new(kong.AbstractVaultService), false
 }
 
 func (p DefaultAdminAPIServicesProvider) GetSchemasService() (kong.AbstractSchemaService, bool) {
-	c, ok := p.designatedAdminAPIClient()
-	if !ok {
-		return nil, ok
-	}
-	return c.Schemas, true
+	_ = "STUB: not implemented"
+	return *new(kong.AbstractSchemaService), false
 }
 
 func (p DefaultAdminAPIServicesProvider) designatedAdminAPIClient() (*kong.Client, bool) {
-	gwClients := p.gatewayClientsProvider.GatewayClients()
-	if len(gwClients) == 0 {
-		return nil, false
-	}
-
-	// For now using first client is kind of OK. Using Consumer and Plugin
-	// services from first kong client should theoretically return the same
-	// results as for all other clients. There might be instances where
-	// configurations in different Kong Gateways are ever so slightly
-	// different but that shouldn't cause a fatal failure.
-	//
-	// TODO: We should take a look at this sooner rather than later.
-	// https://github.com/Kong/kubernetes-ingress-controller/issues/3363
-	return gwClients[0].AdminAPIClient(), true
+	_ = "STUB: not implemented"
+	return nil, false
 }
+
+// For now using first client is kind of OK. Using Consumer and Plugin
+// services from first kong client should theoretically return the same
+// results as for all other clients. There might be instances where
+// configurations in different Kong Gateways are ever so slightly
+// different but that shouldn't cause a fatal failure.
+//
+// TODO: We should take a look at this sooner rather than later.
+// https://github.com/Kong/kubernetes-ingress-controller/issues/3363

@@ -1,15 +1,11 @@
 package sendconfig
 
 import (
-	"bytes"
 	"context"
-	"fmt"
 
 	"github.com/go-logr/logr"
 	"github.com/kong/go-database-reconciler/pkg/file"
 	"github.com/kong/go-kong/kong"
-
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/dataplane/deckgen"
 )
 
 const (
@@ -37,7 +33,8 @@ type KongGatewayConfigurationChangeDetector struct {
 }
 
 func NewKongGatewayConfigurationChangeDetector(logger logr.Logger) *KongGatewayConfigurationChangeDetector {
-	return &KongGatewayConfigurationChangeDetector{logger: logger}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // HasConfigurationChanged verifies whether configuration has changed by comparing
@@ -50,42 +47,21 @@ func (d *KongGatewayConfigurationChangeDetector) HasConfigurationChanged(
 	targetConfig *file.Content,
 	statusClient StatusClient,
 ) (bool, error) {
-	if !bytes.Equal(oldSHA, newSHA) {
-		return true, nil
-	}
-
-	// Check if a Kong instance has no configuration yet (could mean it crashed, was rebooted, etc.).
-	hasNoConfiguration, err := kongHasNoConfiguration(ctx, statusClient)
-	if err != nil {
-		return false, fmt.Errorf("failed to verify kong readiness: %w", err)
-	}
-
-	// Kong instance has no configuration, we should push despite the oldSHA and newSHA being equal...
-	if hasNoConfiguration {
-		// ... unless we're trying to push an empty config in such case skip.
-		if deckgen.IsContentEmpty(targetConfig) {
-			return false, nil
-		}
-
-		return true, nil
-	}
-
+	_ = "STUB: not implemented"
 	return false, nil
 }
+
+// Check if a Kong instance has no configuration yet (could mean it crashed, was rebooted, etc.).
+
+// Kong instance has no configuration, we should push despite the oldSHA and newSHA being equal...
+
+// ... unless we're trying to push an empty config in such case skip.
 
 // kongHasNoConfiguration checks Kong's status endpoint and read its config hash. If the config hash reported by Kong is
 // the known empty hash, it's considered crashed. This allows providing configuration to Kong instances that have
 // unexpectedly crashed and lost their configuration.
 func kongHasNoConfiguration(ctx context.Context, client StatusClient) (bool, error) {
-	status, err := client.Status(ctx)
-	if err != nil {
-		return false, err
-	}
-
-	if hasNoConfig := status.ConfigurationHash == WellKnownInitialHash; hasNoConfig {
-		return true, nil
-	}
-
+	_ = "STUB: not implemented"
 	return false, nil
 }
 
@@ -93,7 +69,8 @@ func kongHasNoConfiguration(ctx context.Context, client StatusClient) (bool, err
 type KonnectConfigurationChangeDetector struct{}
 
 func NewKonnectConfigurationChangeDetector() *KonnectConfigurationChangeDetector {
-	return &KonnectConfigurationChangeDetector{}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // HasConfigurationChanged verifies whether configuration has changed by comparing old and new config's SHAs.
@@ -103,5 +80,6 @@ func (d *KonnectConfigurationChangeDetector) HasConfigurationChanged(
 	_ *file.Content,
 	_ StatusClient,
 ) (bool, error) {
-	return !bytes.Equal(oldSHA, newSHA), nil
+	_ = "STUB: not implemented"
+	return false, nil
 }

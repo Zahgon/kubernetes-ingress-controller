@@ -15,28 +15,21 @@ type ConfigStatusNotifier struct {
 }
 
 func (c *ConfigStatusNotifier) NotifyGatewayConfigStatus(_ context.Context, status clients.GatewayConfigApplyStatus) {
-	c.lock.Lock()
-	defer c.lock.Unlock()
-	c.lastGatewayConfigStatus = status
+	_ = "STUB: not implemented"
+	return
 }
 
 func (c *ConfigStatusNotifier) NotifyKonnectConfigStatus(_ context.Context, status clients.KonnectConfigUploadStatus) {
-	c.lock.Lock()
-	defer c.lock.Unlock()
-	c.receivedKonnectConfigStatus = append(c.receivedKonnectConfigStatus, status)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (c *ConfigStatusNotifier) LastGatewayConfigStatus() clients.GatewayConfigApplyStatus {
-	c.lock.RLock()
-	defer c.lock.RUnlock()
-	return c.lastGatewayConfigStatus
+	_ = "STUB: not implemented"
+	return *new(clients.GatewayConfigApplyStatus)
 }
 
 func (c *ConfigStatusNotifier) FirstKonnectConfigStatus() (clients.KonnectConfigUploadStatus, bool) {
-	c.lock.RLock()
-	defer c.lock.RUnlock()
-	if len(c.receivedKonnectConfigStatus) == 0 {
-		return clients.KonnectConfigUploadStatus{}, false
-	}
-	return c.receivedKonnectConfigStatus[0], true
+	_ = "STUB: not implemented"
+	return *new(clients.KonnectConfigUploadStatus), false
 }

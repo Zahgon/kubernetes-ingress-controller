@@ -2,8 +2,6 @@ package configfetcher
 
 import (
 	"context"
-	"errors"
-	"fmt"
 
 	"github.com/go-logr/logr"
 	"github.com/kong/go-database-reconciler/pkg/dump"
@@ -12,9 +10,7 @@ import (
 
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/adminapi"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/dataplane/kongstate"
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/dataplane/sendconfig"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/license"
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/logging"
 )
 
 type LastValidConfigFetcher interface {
@@ -42,66 +38,59 @@ type DefaultKongLastGoodConfigFetcher struct {
 }
 
 func NewDefaultKongLastGoodConfigFetcher(fillIDs bool, workspace string) *DefaultKongLastGoodConfigFetcher {
-	return &DefaultKongLastGoodConfigFetcher{
-		config:    dump.Config{},
-		fillIDs:   fillIDs,
-		workspace: workspace,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // InjectLicenseGetter adds a license getter to the config fetcher.
 func (cf *DefaultKongLastGoodConfigFetcher) InjectLicenseGetter(licenseGetter license.Getter) {
-	cf.licenseGetter = licenseGetter
+	_ = "STUB: not implemented"
+	return
 }
 
 func (cf *DefaultKongLastGoodConfigFetcher) LastValidConfig() (*kongstate.KongState, bool) {
-	if cf.lastValidState != nil {
-		// TODO the translator version of this also has a condition on
-		// `t.featureFlags.EnterpriseEdition == true`. This isn't a typical feature
-		// flag, and is instead set based on whether we see we're talking to a
-		// kong-gateway image. It's not used for anything other than the license.
-		// Do we actually need this? While the OSS image does not recognize license
-		// entities, you'll only have license entities if you created a KongLicense
-		// or set up Konnect credentials that can pull one. In either of those
-		// cases you arguably _should_ be using the kong-gateway image, so we
-		// shouldn't really exclude it if you're not :thinking:
-		if cf.licenseGetter != nil {
-			optionalLicense := cf.licenseGetter.GetLicense()
-			if l, ok := optionalLicense.Get(); ok {
-				// TODO cf.lastValidState is a pointer, and a pointer to a rather large
-				// struct we probably don't want to copy. this assignment without
-				// copying it does actually _modify_ the last good config, and could
-				// technically transform it from valid to invalid in a contrived
-				// scenario where the config had a valid license and the environment
-				// provided an invalid one.
-				//
-				// The environment arguably shouldn't provide an invalid one, but we
-				// have seen Konnect provide invalid licenses (though we think this was
-				// a fluke due to a change in their license management code), and you
-				// could potentially overwrite your previously valid KongLicense with
-				// garbage.
-				//
-				// On the other hand, any license in the last valid config would simply
-				// be whatever license you had when the config was last valid. That
-				// license could have since expired, and attempting to use it would
-				// fail. Using the latest available license is the better option in
-				// that case.
-				//
-				// We can reasonably expect Konnect to provide valid licenses (Konnect
-				// needs to fix something if they aren't) and a broken KongLicense is
-				// something you should be able to fix easily: you should only have one
-				// of them managed by the superuser, so there shouldn't be any
-				// confusion around where it's coming from.
-				cf.lastValidState.Licenses = []kongstate.License{{License: l}}
-			}
-		}
-		return cf.lastValidState, true
-	}
+	_ = "STUB: not implemented"
 	return nil, false
+
+	// TODO the translator version of this also has a condition on
+	// `t.featureFlags.EnterpriseEdition == true`. This isn't a typical feature
+	// flag, and is instead set based on whether we see we're talking to a
+	// kong-gateway image. It's not used for anything other than the license.
+	// Do we actually need this? While the OSS image does not recognize license
+	// entities, you'll only have license entities if you created a KongLicense
+	// or set up Konnect credentials that can pull one. In either of those
+	// cases you arguably _should_ be using the kong-gateway image, so we
+	// shouldn't really exclude it if you're not :thinking:
 }
 
+// TODO cf.lastValidState is a pointer, and a pointer to a rather large
+// struct we probably don't want to copy. this assignment without
+// copying it does actually _modify_ the last good config, and could
+// technically transform it from valid to invalid in a contrived
+// scenario where the config had a valid license and the environment
+// provided an invalid one.
+//
+// The environment arguably shouldn't provide an invalid one, but we
+// have seen Konnect provide invalid licenses (though we think this was
+// a fluke due to a change in their license management code), and you
+// could potentially overwrite your previously valid KongLicense with
+// garbage.
+//
+// On the other hand, any license in the last valid config would simply
+// be whatever license you had when the config was last valid. That
+// license could have since expired, and attempting to use it would
+// fail. Using the latest available license is the better option in
+// that case.
+//
+// We can reasonably expect Konnect to provide valid licenses (Konnect
+// needs to fix something if they aren't) and a broken KongLicense is
+// something you should be able to fix easily: you should only have one
+// of them managed by the superuser, so there shouldn't be any
+// confusion around where it's coming from.
+
 func (cf *DefaultKongLastGoodConfigFetcher) StoreLastValidConfig(s *kongstate.KongState) {
-	cf.lastValidState = s
+	_ = "STUB: not implemented"
+	return
 }
 
 func (cf *DefaultKongLastGoodConfigFetcher) TryFetchingValidConfigFromGateways(
@@ -110,59 +99,23 @@ func (cf *DefaultKongLastGoodConfigFetcher) TryFetchingValidConfigFromGateways(
 	gatewayClients []*adminapi.Client,
 	customEntityTypes []string,
 ) error {
-	logger.V(logging.DebugLevel).Info("Fetching last good configuration from gateway clients", "count", len(gatewayClients))
-
-	var (
-		goodKongState *kongstate.KongState
-		errs          error
-		clientUsed    *adminapi.Client
-	)
-	for _, client := range gatewayClients {
-		logger.V(logging.DebugLevel).Info("Fetching configuration", "url", client.BaseRootURL())
-		// Copy the dump configuration and add custom entity types to fetch config with custom entities.
-		config := cf.config
-		config.CustomEntityTypes = customEntityTypes
-		rs, err := cf.getKongRawState(ctx, client.AdminAPIClient(), config)
-		if err != nil {
-			errs = errors.Join(errs, err)
-		}
-		if rs == nil {
-			errs = errors.Join(errs, fmt.Errorf("failed to fetch configuration from %q, got nil kong raw state", client.BaseRootURL()))
-			continue
-		}
-		status, err := cf.getKongStatus(ctx, client.AdminAPIClient())
-		if err != nil {
-			errs = errors.Join(errs, err)
-		}
-		if status == nil {
-			continue
-		}
-
-		if status.ConfigurationHash != sendconfig.WellKnownInitialHash {
-			// Get the first good one as the one to be used.
-			clientUsed = client
-			ks := KongRawStateToKongState(rs)
-			goodKongState = ks
-			break
-		}
-	}
-	if goodKongState != nil {
-		if cf.fillIDs {
-			goodKongState.FillIDs(logger, cf.workspace)
-		}
-		cf.lastValidState = goodKongState
-		logger.V(logging.DebugLevel).Info("Last good configuration fetched from Kong node", "url", clientUsed.BaseRootURL())
-		// If we've found at least one good configuration, we can return early without an error.
-		// We got what we wanted, which is the last good configuration.
-		return nil
-	}
-	return errs
+	_ = "STUB: not implemented"
+	return nil
 }
 
+// Copy the dump configuration and add custom entity types to fetch config with custom entities.
+
+// Get the first good one as the one to be used.
+
+// If we've found at least one good configuration, we can return early without an error.
+// We got what we wanted, which is the last good configuration.
+
 func (cf *DefaultKongLastGoodConfigFetcher) getKongRawState(ctx context.Context, client *kong.Client, config dump.Config) (*utils.KongRawState, error) {
-	return dump.Get(ctx, client, config)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (cf *DefaultKongLastGoodConfigFetcher) getKongStatus(ctx context.Context, client *kong.Client) (*kong.Status, error) {
-	return client.Status(ctx)
+	_ = "STUB: not implemented"
+	return nil, nil
 }

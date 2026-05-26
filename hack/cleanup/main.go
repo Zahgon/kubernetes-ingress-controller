@@ -22,7 +22,6 @@ package main
 
 import (
 	"context"
-	"fmt"
 	"os"
 
 	"github.com/go-logr/logr"
@@ -74,73 +73,17 @@ func main() {
 	}
 }
 
-func getCleanupMode() (string, error) {
-	if len(os.Args) < 2 {
-		return cleanupModeAll, nil
-	}
-
-	switch os.Args[1] {
-	case cleanupModeGKE:
-	case cleanupModeKonnect:
-	default:
-		return "", fmt.Errorf("invalid cleanup mode: %s", os.Args[1])
-	}
-
-	return os.Args[1], nil
-}
+func getCleanupMode() (string, error) { _ = "STUB: not implemented"; return "", nil }
 
 func resolveCleanupFuncs(mode string) []func(context.Context, logr.Logger) error {
-	switch mode {
-	case cleanupModeGKE:
-		return []func(context.Context, logr.Logger) error{
-			cleanupGKEClusters,
-		}
-	case cleanupModeKonnect:
-		return []func(context.Context, logr.Logger) error{
-			cleanupKonnectControlPlanes,
-		}
-	default:
-		return []func(context.Context, logr.Logger) error{
-			cleanupGKEClusters,
-			cleanupKonnectControlPlanes,
-		}
-	}
-}
-
-func validateVars(mode string) error {
-	switch mode {
-	case cleanupModeGKE:
-		return validateGKEVars()
-	case cleanupModeKonnect:
-		return validateKonnectVars()
-	default:
-		if err := validateGKEVars(); err != nil {
-			return err
-		}
-		if err := validateKonnectVars(); err != nil {
-			return err
-		}
-		return nil
-	}
-}
-
-func validateKonnectVars() error {
-	return notEmpty(konnectAccessTokenVar, konnectAccessToken)
-}
-
-func validateGKEVars() error {
-	if err := notEmpty(gke.GKECredsVar, gkeCreds); err != nil {
-		return err
-	}
-	if err := notEmpty(gke.GKEProjectVar, gkeProject); err != nil {
-		return err
-	}
-	return notEmpty(gke.GKELocationVar, gkeLocation)
-}
-
-func notEmpty(name, value string) error {
-	if value == "" {
-		return fmt.Errorf("%s was empty", name)
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
+
+func validateVars(mode string) error { _ = "STUB: not implemented"; return nil }
+
+func validateKonnectVars() error { _ = "STUB: not implemented"; return nil }
+
+func validateGKEVars() error { _ = "STUB: not implemented"; return nil }
+
+func notEmpty(name, value string) error { _ = "STUB: not implemented"; return nil }

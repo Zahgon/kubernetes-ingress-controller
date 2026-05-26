@@ -12,5 +12,6 @@ import (
 // - KongClusterPlugin
 // - KongUpstreamPolicy.
 func resolveServiceDependencies(cache store.CacheStores, service *corev1.Service) []client.Object {
-	return resolveDependenciesForServiceLikeObj(cache, service)
+	_ = "STUB: not implemented"
+	return nil
 }

@@ -1,7 +1,6 @@
 package builder
 
 import (
-	"github.com/samber/lo"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/gatewayapi"
@@ -14,27 +13,25 @@ type RouteNamespacesBuilder struct {
 	routeNamespaces gatewayapi.RouteNamespaces
 }
 
-func NewRouteNamespaces() *RouteNamespacesBuilder {
-	return &RouteNamespacesBuilder{}
-}
+func NewRouteNamespaces() *RouteNamespacesBuilder { _ = "STUB: not implemented"; return nil }
 
 // Build returns the configured RouteNamespaces.
 func (b *RouteNamespacesBuilder) Build() *gatewayapi.RouteNamespaces {
-	return &b.routeNamespaces
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (b *RouteNamespacesBuilder) FromSame() *RouteNamespacesBuilder {
-	b.routeNamespaces.From = lo.ToPtr(gatewayapi.NamespacesFromSame)
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (b *RouteNamespacesBuilder) FromAll() *RouteNamespacesBuilder {
-	b.routeNamespaces.From = lo.ToPtr(gatewayapi.NamespacesFromAll)
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (b *RouteNamespacesBuilder) FromSelector(s *metav1.LabelSelector) *RouteNamespacesBuilder {
-	b.routeNamespaces.From = lo.ToPtr(gatewayapi.NamespacesFromSelector)
-	b.routeNamespaces.Selector = s
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }

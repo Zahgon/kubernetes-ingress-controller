@@ -17,13 +17,6 @@ func CheckCondition(
 	status metav1.ConditionStatus,
 	resourceGeneration int64,
 ) bool {
-	for _, cond := range conditions {
-		if cond.Type == string(typ) &&
-			cond.Reason == string(reason) &&
-			cond.Status == status &&
-			cond.ObservedGeneration == resourceGeneration {
-			return true
-		}
-	}
+	_ = "STUB: not implemented"
 	return false
 }

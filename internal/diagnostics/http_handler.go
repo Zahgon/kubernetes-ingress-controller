@@ -1,8 +1,6 @@
 package diagnostics
 
 import (
-	"encoding/json"
-	"fmt"
 	"net/http"
 
 	"github.com/kong/go-database-reconciler/pkg/file"
@@ -37,139 +35,41 @@ type HTTPHandler struct {
 }
 
 func NewConfigDiagnosticsHTTPHandler(diagnosticsProvider Provider, dumpsIncludeSensitive bool) *HTTPHandler {
-	h := &HTTPHandler{
-		diagnosticsProvider:   diagnosticsProvider,
-		dumpsIncludeSensitive: dumpsIncludeSensitive,
-	}
-
-	mux := http.NewServeMux()
-	mux.HandleFunc("/successful", h.handleLastValidConfig)
-	mux.HandleFunc("/failed", h.handleLastFailedConfig)
-	mux.HandleFunc("/fallback", h.handleCurrentFallback)
-	mux.HandleFunc("/raw-error", h.handleLastErrBody)
-	mux.HandleFunc("/diff-report", h.handleDiffReport)
-
-	h.mux = mux
-	return h
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (h *HTTPHandler) ServeHTTP(w http.ResponseWriter, r *http.Request) {
-	h.mux.ServeHTTP(w, r)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (h *HTTPHandler) handleLastValidConfig(rw http.ResponseWriter, _ *http.Request) {
-	rw.Header().Set("Content-Type", "application/json")
-	config, configHash, ok := h.diagnosticsProvider.LastSuccessfulConfigDump()
-	if !ok {
-		rw.WriteHeader(http.StatusNoContent)
-		return
-	}
-	if err := json.NewEncoder(rw).Encode(
-		ConfigDumpResponse{
-			Config:     config,
-			ConfigHash: configHash,
-		}); err != nil {
-		rw.WriteHeader(http.StatusInternalServerError)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func (h *HTTPHandler) handleLastFailedConfig(rw http.ResponseWriter, _ *http.Request) {
-	rw.Header().Set("Content-Type", "application/json")
-
-	config, configHash, ok := h.diagnosticsProvider.LastFailedConfigDump()
-	if !ok {
-		rw.WriteHeader(http.StatusNoContent)
-		return
-	}
-
-	if err := json.NewEncoder(rw).Encode(
-		ConfigDumpResponse{
-			Config:     config,
-			ConfigHash: configHash,
-		}); err != nil {
-		rw.WriteHeader(http.StatusInternalServerError)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func (h *HTTPHandler) handleCurrentFallback(rw http.ResponseWriter, _ *http.Request) {
-	rw.Header().Set("Content-Type", "application/json")
-
-	fallbackCacheMeta := h.diagnosticsProvider.CurrentFallbackCacheMetadata()
-	resp := mapFallbackCacheMetadataIntoFallbackResponse(fallbackCacheMeta)
-	if err := json.NewEncoder(rw).Encode(resp); err != nil {
-		rw.WriteHeader(http.StatusInternalServerError)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func (h *HTTPHandler) handleLastErrBody(rw http.ResponseWriter, _ *http.Request) {
-	rw.Header().Set("Content-Type", "text/plain")
-
-	errBody, ok := h.diagnosticsProvider.LastErrorBody()
-	if !ok || len(errBody) == 0 {
-		rw.WriteHeader(http.StatusNoContent)
-		return
-	}
-	if _, err := rw.Write(errBody); err != nil {
-		rw.WriteHeader(http.StatusInternalServerError)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 func (h *HTTPHandler) handleDiffReport(rw http.ResponseWriter, r *http.Request) {
-	rw.Header().Set("Content-Type", "application/json")
-
-	// GDR has no notion of sensitive data, so its raw diffs will include credentials and certificates when they
-	// change. We could make this fancier by walking through the entity types to exclude them if sensitive is not
-	// enabled, but would need to maintain a list of such types. Filter would probably happen on the producer (DB
-	// update strategy) side, since that'h where we currently filter for the dump.
-	if !h.dumpsIncludeSensitive {
-		if err := json.NewEncoder(rw).Encode(DiffResponse{
-			Message: "diffs include sensitive data: set CONTROLLER_DUMP_SENSITIVE_CONFIG=true in environment to enable",
-		}); err == nil {
-			rw.WriteHeader(http.StatusNotFound)
-		} else {
-			rw.WriteHeader(http.StatusInternalServerError)
-		}
-		return
-	}
-
-	availableDiffs := h.diagnosticsProvider.AvailableConfigDiffsHashes()
-
-	if len(availableDiffs) == 0 {
-		if err := json.NewEncoder(rw).Encode(DiffResponse{
-			Message: "no diffs available",
-		}); err != nil {
-			rw.WriteHeader(http.StatusInternalServerError)
-		}
-		return
-	}
-
-	var requestedHash string
-	var message string
-	requestedHashQuery := r.URL.Query()[diffHashQuery]
-	if len(requestedHashQuery) == 0 {
-		requestedHash = h.diagnosticsProvider.LastConfigDiffHash()
-	} else {
-		if len(requestedHashQuery) > 1 {
-			message = "this endpoint does not support requesting multiple diffs, using the first hash provided"
-		}
-		requestedHash = requestedHashQuery[0]
-	}
-
-	requestedConfigDiff, ok := h.diagnosticsProvider.ConfigDiffByHash(requestedHash)
-	if !ok {
-		message = fmt.Sprintf("diff with hash %q not found", requestedHash)
-		rw.WriteHeader(http.StatusNotFound)
-	}
-
-	response := DiffResponse{
-		Message:    message,
-		ConfigHash: requestedHash,
-		Timestamp:  requestedConfigDiff.Timestamp,
-		Diffs:      requestedConfigDiff.Entities,
-		Available:  availableDiffs,
-	}
-
-	if err := json.NewEncoder(rw).Encode(response); err != nil {
-		rw.WriteHeader(http.StatusInternalServerError)
-	}
+	_ = "STUB: not implemented"
+	return
 }
+
+// GDR has no notion of sensitive data, so its raw diffs will include credentials and certificates when they
+// change. We could make this fancier by walking through the entity types to exclude them if sensitive is not
+// enabled, but would need to maintain a list of such types. Filter would probably happen on the producer (DB
+// update strategy) side, since that'h where we currently filter for the dump.

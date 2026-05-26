@@ -2,22 +2,11 @@ package envtest
 
 import (
 	"context"
-	"fmt"
-	"strings"
-	"sync"
 	"testing"
 	"time"
 
-	"github.com/samber/lo"
-	"github.com/samber/mo"
-	"github.com/stretchr/testify/require"
-	"go.uber.org/zap/zaptest/observer"
-	k8stypes "k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/rest"
-	ctrl "sigs.k8s.io/controller-runtime"
-	"sigs.k8s.io/controller-runtime/pkg/healthz"
 
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/health"
 	"github.com/kong/kubernetes-ingress-controller/v3/pkg/manager"
 	managercfg "github.com/kong/kubernetes-ingress-controller/v3/pkg/manager/config"
 	"github.com/kong/kubernetes-ingress-controller/v3/test/mocks"
@@ -36,176 +25,113 @@ const (
 
 // WithDefaultEnvTestsConfig modifies a managercfg.Config for use in envtests.
 func WithDefaultEnvTestsConfig(envcfg *rest.Config) func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		// Override the APIServer.
-		cfg.APIServerHost = envcfg.Host
-		cfg.APIServerCertData = envcfg.CertData
-		cfg.APIServerKeyData = envcfg.KeyData
-		cfg.APIServerCAData = envcfg.CAData
-
-		// Shorten the wait in tests.
-		cfg.UpdateStatus = false
-		cfg.ProxySyncSeconds = 0.1
-		cfg.InitCacheSyncDuration = 0
-
-		cfg.MetricsAddr = "0"
-
-		// And other settings which are irrelevant here.
-		cfg.AnonymousReports = false
-
-		// Set the GracefulShutdownTimeout to 0 to prevent errors:
-		// failed waiting for all runnables to end within grace period of 30s: context deadline exceeded
-		// Ref: https://github.com/kubernetes-sigs/controller-runtime/blob/e59161ee/pkg/manager/internal.go#L543-L548
-		cfg.GracefulShutdownTimeout = lo.ToPtr(time.Duration(0))
-
-		// Disable Gateway API controllers, enable those only in tests that use them.
-		cfg.GatewayAPIGatewayController = false
-		cfg.GatewayAPIHTTPRouteController = false
-		cfg.GatewayAPIReferenceGrantController = false
-
-		// Disable leader election, which doesn't work outside the cluster and is irrelevant for single-instance tests.
-		cfg.LeaderElectionForce = managercfg.LeaderElectionDisabled
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func WithGatewayFeatureEnabled(cfg *managercfg.Config) {
-	cfg.FeatureGates[managercfg.GatewayAlphaFeature] = true
-}
+// Override the APIServer.
+
+// Shorten the wait in tests.
+
+// And other settings which are irrelevant here.
+
+// Set the GracefulShutdownTimeout to 0 to prevent errors:
+// failed waiting for all runnables to end within grace period of 30s: context deadline exceeded
+// Ref: https://github.com/kubernetes-sigs/controller-runtime/blob/e59161ee/pkg/manager/internal.go#L543-L548
+
+// Disable Gateway API controllers, enable those only in tests that use them.
+
+// Disable leader election, which doesn't work outside the cluster and is irrelevant for single-instance tests.
+
+func WithGatewayFeatureEnabled(cfg *managercfg.Config) { _ = "STUB: not implemented"; return }
 
 func WithGatewayAPIControllers() func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.GatewayAPIGatewayController = true
-		cfg.GatewayAPIHTTPRouteController = true
-		cfg.GatewayAPIReferenceGrantController = true
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithGatewayToReconcile(gatewayNN string) func(cfg *managercfg.Config) {
-	parts := strings.SplitN(gatewayNN, "/", 3)
-	if len(parts) != 2 {
-		panic("the expected format if namespace/name")
-	}
-	return func(cfg *managercfg.Config) {
-		cfg.GatewayToReconcile = mo.Some(k8stypes.NamespacedName{
-			Namespace: parts[0],
-			Name:      parts[1],
-		})
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithPublishService(namespace string) func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.PublishService = mo.Some(k8stypes.NamespacedName{
-			Name:      PublishServiceName,
-			Namespace: namespace,
-		})
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithPublishStatusAddress(addresses []string, udps []string) func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.PublishStatusAddress = addresses
-		cfg.PublishStatusAddressUDP = udps
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithIngressClass(name string) func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.IngressClassName = name
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithProxySyncSeconds(period float32) func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.ProxySyncSeconds = period
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithDiagnosticsServer(port int) func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.DiagnosticServerPort = port
-		cfg.EnableConfigDumps = true
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithDiagnosticsWithoutServer() func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.EnableConfigDumps = true
-		cfg.DisableRunningDiagnosticsServer = true
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithHealthProbePort(port int) func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.ProbeAddr = fmt.Sprintf("localhost:%d", port)
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
-func WithProfiling() func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.EnableProfiling = true
-	}
-}
+func WithProfiling() func(cfg *managercfg.Config) { _ = "STUB: not implemented"; return nil }
 
-func WithUpdateStatus() func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.UpdateStatus = true
-	}
-}
+func WithUpdateStatus() func(cfg *managercfg.Config) { _ = "STUB: not implemented"; return nil }
 
 func WithKongServiceFacadeFeatureEnabled() func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.FeatureGates[managercfg.KongServiceFacadeFeature] = true
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithKongUpstreamPolicyEnabled() func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.KongUpstreamPolicyEnabled = true
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithKongAdminURLs(urls ...string) func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.KongAdminURLs = urls
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithAdmissionWebhookEnabled(key, cert []byte, port int) func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.AdmissionServer.ListenAddr = fmt.Sprintf(":%d", port)
-		cfg.AdmissionServer.Key = string(key)
-		cfg.AdmissionServer.Cert = string(cert)
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithMetricsAddr(addr string) func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.MetricsAddr = addr
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithTelemetry(splunkEndpoint string, telemetryPeriod time.Duration) managercfg.Opt {
-	return func(cfg *managercfg.Config) {
-		cfg.AnonymousReports = true
-		cfg.SplunkEndpoint = splunkEndpoint
-		cfg.SplunkEndpointInsecureSkipVerify = true
-		cfg.TelemetryPeriod = telemetryPeriod
-		cfg.EnableProfiling = false
-		cfg.EnableConfigDumps = false
-	}
+	_ = "STUB: not implemented"
+	return *new(managercfg.Opt)
 }
 
 func WithCacheSyncTimeout(d time.Duration) func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.CacheSyncTimeout = d
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func WithFeatureGate(name string, enabled bool) func(cfg *managercfg.Config) {
-	return func(cfg *managercfg.Config) {
-		cfg.FeatureGates[name] = enabled
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // AdminAPIOptFns wraps a variadic list of mocks.AdminAPIHandlerOpt and returns
@@ -217,7 +143,8 @@ func WithFeatureGate(name string, enabled bool) func(cfg *managercfg.Config) {
 // no arguments but we can't accept 2 variadic list parameters.
 // A slight refactor might be beneficial here.
 func AdminAPIOptFns(fns ...mocks.AdminAPIHandlerOpt) []mocks.AdminAPIHandlerOpt {
-	return fns
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func SetupManager(
@@ -228,31 +155,11 @@ func SetupManager(
 	adminAPIOpts []mocks.AdminAPIHandlerOpt,
 	modifyCfgFns ...managercfg.Opt,
 ) *manager.Manager {
-	adminAPIServerURL := StartAdminAPIServerMock(t, adminAPIOpts...).URL
-
-	modifyCfgFns = append([]managercfg.Opt{
-		WithDefaultEnvTestsConfig(envcfg),
-		WithKongAdminURLs(adminAPIServerURL),
-	},
-		modifyCfgFns..., // Add the user-provided modifyCfgFns last so they can override the defaults.
-	)
-
-	cfg, err := manager.NewConfig(modifyCfgFns...)
-	require.NoError(t, err)
-
-	logger := ctrl.LoggerFrom(ctx)
-	mgr, err := manager.NewManager(ctx, mgrID, logger, cfg)
-	require.NoError(t, err)
-
-	if cfg.ProbeAddr != "" {
-		t.Log("Starting standalone health check server")
-		health.NewHealthCheckServer(
-			healthz.Ping, health.NewHealthCheckerFromFunc(mgr.IsReady),
-		).Start(ctx, cfg.ProbeAddr, logger.WithName("health-check"))
-	}
-
-	return mgr
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// Add the user-provided modifyCfgFns last so they can override the defaults.
 
 // RunManager runs the manager in a goroutine. It's possible to modify the manager's configuration
 // by passing in modifyCfgFns. The manager is stopped when the context is canceled.
@@ -263,40 +170,18 @@ func RunManager(
 	adminAPIOpts []mocks.AdminAPIHandlerOpt,
 	modifyCfgFns ...managercfg.Opt,
 ) LogsObserver {
-	mgrID, err := manager.NewID(t.Name())
-	require.NoError(t, err)
-
-	ctx, _, logs := CreateTestLogger(ctx)
-
-	// This wait group makes it so that we wait for manager to exit.
-	// This way we get clean test logs not mixing between tests.
-	wg := sync.WaitGroup{}
-	wg.Add(1)
-	go func() {
-		defer wg.Done()
-
-		mgr := SetupManager(ctx, t, mgrID, envcfg, adminAPIOpts, modifyCfgFns...)
-		require.NoError(t, mgr.Run(ctx))
-	}()
-	t.Cleanup(func() {
-		wg.Wait()
-		DumpLogsIfTestFailed(t, logs)
-	})
-
-	return logs
+	_ = "STUB: not implemented"
+	return *new(LogsObserver)
 }
+
+// This wait group makes it so that we wait for manager to exit.
+// This way we get clean test logs not mixing between tests.
 
 // WaitForManagerStart waits for the manager to start. The indication of the manager starting is
 // the "Starting manager" log entry that is emitted just before the manager starts.
 // Note: We cannot rely here on the manager's readiness probe because it returns 200 OK as soon as it
 // starts listening which happens before the manager actually starts.
 func WaitForManagerStart(t *testing.T, logsObserver LogsObserver) {
-	t.Helper()
-	t.Log("Waiting for manager to start...")
-	require.Eventually(t, func() bool {
-		const expectedLog = "Starting manager"
-		return lo.ContainsBy(logsObserver.All(), func(item observer.LoggedEntry) bool {
-			return strings.Contains(item.Message, expectedLog)
-		})
-	}, ManagerStartupWaitTime, ManagerStartupWaitInterval)
+	_ = "STUB: not implemented"
+	return
 }

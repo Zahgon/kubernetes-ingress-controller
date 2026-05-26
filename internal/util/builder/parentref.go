@@ -11,43 +11,41 @@ type ParentReferenceBuilder struct {
 }
 
 // NewParentReference creates a new instance of ParentReferenceBuilder.
-func NewParentReference() *ParentReferenceBuilder {
-	return &ParentReferenceBuilder{
-		pr: gatewayapi.ParentReference{},
-	}
-}
+func NewParentReference() *ParentReferenceBuilder { _ = "STUB: not implemented"; return nil }
 
 // Group sets the Group field of the ParentReference.
 func (b *ParentReferenceBuilder) Group(group gatewayapi.Group) *ParentReferenceBuilder {
-	b.pr.Group = &group
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Kind sets the Kind field of the ParentReference.
 func (b *ParentReferenceBuilder) Kind(kind gatewayapi.Kind) *ParentReferenceBuilder {
-	b.pr.Kind = &kind
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Namespace sets the Namespace field of the ParentReference.
 func (b *ParentReferenceBuilder) Namespace(namespace gatewayapi.Namespace) *ParentReferenceBuilder {
-	b.pr.Namespace = &namespace
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Name sets the Name field of the ParentReference.
 func (b *ParentReferenceBuilder) Name(name gatewayapi.ObjectName) *ParentReferenceBuilder {
-	b.pr.Name = name
-	return b
+	_ = "STUB: not implemented"
+	return nil
+
+	// SectionName sets the SectionName field of the ParentReference.
 }
 
-// SectionName sets the SectionName field of the ParentReference.
 func (b *ParentReferenceBuilder) SectionName(sectionName gatewayapi.SectionName) *ParentReferenceBuilder {
-	b.pr.SectionName = &sectionName
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Build returns the configured ParentReference.
 func (b *ParentReferenceBuilder) Build() gatewayapi.ParentReference {
-	return b.pr
+	_ = "STUB: not implemented"
+	return *new(gatewayapi.ParentReference)
 }

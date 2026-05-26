@@ -1,9 +1,6 @@
 package kongstate
 
 import (
-	"errors"
-
-	"github.com/samber/lo"
 	"github.com/samber/mo"
 	k8stypes "k8s.io/apimachinery/pkg/types"
 )
@@ -35,70 +32,41 @@ func NewServiceBackend(
 	nn k8stypes.NamespacedName,
 	portDef PortDef,
 ) (ServiceBackend, error) {
-	if t == "" {
-		return ServiceBackend{}, errors.New("backend type cannot be empty")
-	}
-	if nn.Namespace == "" {
-		return ServiceBackend{}, errors.New("namespace cannot be empty")
-	}
-	if nn.Name == "" {
-		return ServiceBackend{}, errors.New("name cannot be empty")
-	}
-	return ServiceBackend{
-		backendType:    t,
-		namespacedName: nn,
-		portDef:        portDef,
-	}, nil
+	_ = "STUB: not implemented"
+	return *new(ServiceBackend), nil
 }
 
 // NewServiceBackendForService creates a new ServiceBackend for a Kubernetes Service.
 func NewServiceBackendForService(nn k8stypes.NamespacedName, portDef PortDef) (ServiceBackend, error) {
-	return NewServiceBackend(
-		ServiceBackendTypeKubernetesService,
-		nn,
-		portDef,
-	)
+	_ = "STUB: not implemented"
+	return *new(ServiceBackend), nil
 }
 
 // NewServiceBackendForServiceFacade creates a new ServiceBackend for a KongServiceFacade.
 func NewServiceBackendForServiceFacade(nn k8stypes.NamespacedName, portDef PortDef) (ServiceBackend, error) {
-	return NewServiceBackend(
-		ServiceBackendTypeKongServiceFacade,
-		nn,
-		portDef,
-	)
+	_ = "STUB: not implemented"
+	return *new(ServiceBackend), nil
 }
 
 // SetWeight sets the weight of the backend used for load-balancing.
-func (s *ServiceBackend) SetWeight(weight int32) {
-	s.weight = lo.ToPtr(int(weight))
-}
+func (s *ServiceBackend) SetWeight(weight int32) { _ = "STUB: not implemented"; return }
 
 // Name returns the name of the backend resource (Service or KongServiceFacade).
-func (s *ServiceBackend) Name() string {
-	return s.namespacedName.Name
-}
+func (s *ServiceBackend) Name() string { _ = "STUB: not implemented"; return "" }
 
 // Namespace returns the namespace of the backend resource (Service or KongServiceFacade).
-func (s *ServiceBackend) Namespace() string {
-	return s.namespacedName.Namespace
-}
+func (s *ServiceBackend) Namespace() string { _ = "STUB: not implemented"; return "" }
 
 // PortDef returns the port definition of the backend.
 func (s *ServiceBackend) PortDef() PortDef {
-	return s.portDef
+	_ = "STUB: not implemented"
+
+	// Weight returns the weight of the backend used for load-balancing.
+	return *new(PortDef)
 }
 
-// Weight returns the weight of the backend used for load-balancing.
-func (s *ServiceBackend) Weight() mo.Option[int] {
-	if s.weight != nil {
-		return mo.Some(*s.weight)
-	}
-	return mo.None[int]()
-}
+func (s *ServiceBackend) Weight() mo.Option[int] { _ = "STUB: not implemented"; return nil }
 
 // IsServiceFacade returns true if the backend is a KongServiceFacade. Otherwise, returns false
 // what means that the backend is a Kubernetes Service.
-func (s *ServiceBackend) IsServiceFacade() bool {
-	return s.backendType == ServiceBackendTypeKongServiceFacade
-}
+func (s *ServiceBackend) IsServiceFacade() bool { _ = "STUB: not implemented"; return false }

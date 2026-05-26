@@ -1,11 +1,8 @@
 package config
 
 import (
-	"fmt"
-	"os"
 	"time"
 
-	"github.com/cnf/structhash"
 	"github.com/samber/mo"
 	k8stypes "k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/rest"
@@ -15,9 +12,10 @@ import (
 
 // Hash computes a hash of the given config.
 func Hash(cfg Config) (string, error) {
+	_ = "STUB: not implemented"
 	// Use structhash to compute a hash of the config.
 	// This is used to detect changes in the config of the manager instances.
-	return structhash.Hash(cfg, 1)
+	return "", nil
 }
 
 // OptionalNamespacedName is a type that represents a NamespacedName that can be omitted in config.
@@ -167,13 +165,4 @@ type Config struct {
 
 // Resolve modifies the Config object in place by resolving any values that are not set directly (e.g. reading a file
 // for a token).
-func (c *Config) Resolve() error {
-	if c.KongAdminTokenPath != "" {
-		token, err := os.ReadFile(c.KongAdminTokenPath)
-		if err != nil {
-			return fmt.Errorf("failed to read --kong-admin-token-file from path '%s': %w", c.KongAdminTokenPath, err)
-		}
-		c.KongAdminToken = string(token)
-	}
-	return nil
-}
+func (c *Config) Resolve() error { _ = "STUB: not implemented"; return nil }

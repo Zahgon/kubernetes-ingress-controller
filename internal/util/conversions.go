@@ -13,11 +13,11 @@ func StringToTypedPtr[
 	TT *T,
 	T ~string,
 ](s string) TT {
-	ret := T(s)
-	return &ret
+	_ = "STUB: not implemented"
+	return *
+
+	// StringToGatewayAPIKindPtr converts a string to a *gatewayapi.Kind.
+	new(TT)
 }
 
-// StringToGatewayAPIKindPtr converts a string to a *gatewayapi.Kind.
-func StringToGatewayAPIKindPtr(kind string) *gatewayapi.Kind {
-	return StringToTypedPtr[*gatewayapi.Kind](kind)
-}
+func StringToGatewayAPIKindPtr(kind string) *gatewayapi.Kind { _ = "STUB: not implemented"; return nil }

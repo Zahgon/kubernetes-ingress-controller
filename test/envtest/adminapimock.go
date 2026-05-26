@@ -12,12 +12,6 @@ import (
 //
 // Server's .Close() method will be called during test's cleanup.
 func StartAdminAPIServerMock(t *testing.T, opts ...mocks.AdminAPIHandlerOpt) *httptest.Server {
-	t.Helper()
-
-	handler := mocks.NewAdminAPIHandler(t, opts...)
-	s := httptest.NewServer(handler)
-	t.Cleanup(func() {
-		s.Close()
-	})
-	return s
+	_ = "STUB: not implemented"
+	return nil
 }

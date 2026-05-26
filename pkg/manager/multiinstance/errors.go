@@ -8,12 +8,11 @@ type InstanceWithIDAlreadyScheduledError struct {
 }
 
 func NewInstanceWithIDAlreadyScheduledError(id manager.ID) InstanceWithIDAlreadyScheduledError {
-	return InstanceWithIDAlreadyScheduledError{id: id}
+	_ = "STUB: not implemented"
+	return *new(InstanceWithIDAlreadyScheduledError)
 }
 
-func (e InstanceWithIDAlreadyScheduledError) Error() string {
-	return "instance with ID " + e.id.String() + " already exists"
-}
+func (e InstanceWithIDAlreadyScheduledError) Error() string { _ = "STUB: not implemented"; return "" }
 
 // InstanceNotFoundError is an error indicating that an instance with the given ID was not found in the manager.
 // It can indicate that the instance was never scheduled or was stopped.
@@ -22,9 +21,8 @@ type InstanceNotFoundError struct {
 }
 
 func NewInstanceNotFoundError(id manager.ID) InstanceNotFoundError {
-	return InstanceNotFoundError{id: id}
+	_ = "STUB: not implemented"
+	return *new(InstanceNotFoundError)
 }
 
-func (e InstanceNotFoundError) Error() string {
-	return "instance with ID " + e.id.String() + " not found"
-}
+func (e InstanceNotFoundError) Error() string { _ = "STUB: not implemented"; return "" }

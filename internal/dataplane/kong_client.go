@@ -2,29 +2,17 @@ package dataplane
 
 import (
 	"context"
-	"errors"
-	"fmt"
-	"reflect"
-	"slices"
-	"sort"
-	"strings"
 	"sync"
 	"time"
 
 	"github.com/go-logr/logr"
 	"github.com/kong/go-database-reconciler/pkg/file"
 	"github.com/kong/go-kong/kong"
-	"github.com/samber/lo"
 	"github.com/samber/mo"
-	"github.com/sourcegraph/conc/iter"
-	"golang.org/x/sync/errgroup"
-	corev1 "k8s.io/api/core/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	k8stypes "k8s.io/apimachinery/pkg/types"
 	"k8s.io/client-go/tools/record"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/adminapi"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/clients"
 	dpconf "github.com/kong/kubernetes-ingress-controller/v3/internal/dataplane/config"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/dataplane/configfetcher"
@@ -35,10 +23,8 @@ import (
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/dataplane/sendconfig"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/dataplane/translator"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/diagnostics"
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/logging"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/metrics"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/store"
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/util"
 	k8sobj "github.com/kong/kubernetes-ingress-controller/v3/internal/util/kubernetes/object"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/util/kubernetes/object/status"
 )
@@ -63,9 +49,7 @@ const (
 type NoReadyGatewayClientsError struct{}
 
 // Error method implements the error interface.
-func (e NoReadyGatewayClientsError) Error() string {
-	return "no ready gateway clients"
-}
+func (e NoReadyGatewayClientsError) Error() string { _ = "STUB: not implemented"; return "" }
 
 // -----------------------------------------------------------------------------
 // Dataplane Client - Kong - Public Types
@@ -202,9 +186,8 @@ type KongClientOption func(*KongClient)
 
 // WithDiagnosticsClient sets the diagnostic client for the KongClient.
 func WithDiagnosticsClient(diagnostic diagnostics.Client) func(*KongClient) {
-	return func(c *KongClient) {
-		c.diagnostic = diagnostic
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NewKongClient provides a new KongClient object after connecting to the
@@ -225,39 +208,11 @@ func NewKongClient(
 	metricsRecorder metrics.Recorder,
 	opts ...KongClientOption,
 ) (*KongClient, error) {
-	c := &KongClient{
-		logger:                  logger,
-		requestTimeout:          timeout,
-		metricsRecorder:         metricsRecorder,
-		cache:                   cacheStores,
-		kongConfig:              kongConfig,
-		eventRecorder:           eventRecorder,
-		dbmode:                  dbMode,
-		clientsProvider:         clientsProvider,
-		configStatusNotifier:    clients.NoOpConfigStatusNotifier{},
-		updateStrategyResolver:  updateStrategyResolver,
-		configChangeDetector:    configChangeDetector,
-		kongConfigBuilder:       kongConfigBuilder,
-		kongConfigFetcher:       kongConfigFetcher,
-		fallbackConfigGenerator: fallbackConfigGenerator,
-	}
-	c.initializeControllerPodReference()
-
-	for _, opt := range opts {
-		opt(c)
-	}
-
-	return c, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func (c *KongClient) initializeControllerPodReference() {
-	podNN, err := util.GetPodNN()
-	if err != nil {
-		c.logger.Error(err, "Failed to resolve controller's pod to attach the apply configuration events to")
-		return
-	}
-	c.controllerPodReference = mo.Some(podNN)
-}
+func (c *KongClient) initializeControllerPodReference() { _ = "STUB: not implemented"; return }
 
 // -----------------------------------------------------------------------------
 // Dataplane Client - Kong - Public Methods
@@ -267,9 +222,10 @@ func (c *KongClient) initializeControllerPodReference() {
 // It will be asynchronously converted into the upstream Kong DSL and applied to the Kong Admin API.
 // A status will later be added to the object whether the configuration update succeeds or fails.
 func (c *KongClient) UpdateObject(obj client.Object) error {
+	_ = "STUB: not implemented"
 	// we do a deep copy of the object here so that the caller can continue to use
 	// the original object in a threadsafe manner.
-	return c.cache.Add(obj.DeepCopyObject())
+	return nil
 }
 
 // DeleteObject accepts a Kubernetes controller-runtime client.Object and removes it from the configuration cache.
@@ -278,129 +234,30 @@ func (c *KongClient) UpdateObject(obj client.Object) error {
 //
 // under the hood the cache implementation will ignore deletions on objects
 // that are not present in the cache, so in those cases this is a no-op.
-func (c *KongClient) DeleteObject(obj client.Object) error {
-	return c.cache.Delete(obj)
-}
+func (c *KongClient) DeleteObject(obj client.Object) error { _ = "STUB: not implemented"; return nil }
 
 // ObjectExists indicates whether or not any version of the provided object is already present in the proxy.
 func (c *KongClient) ObjectExists(obj client.Object) (bool, error) {
-	_, exists, err := c.cache.Get(obj)
-	return exists, err
+	_ = "STUB: not implemented"
+	return false, nil
 }
 
 // allEqual returns true if all provided objects are equal.
-func allEqual[T any](objs ...T) bool {
-	l := len(objs)
-	if l == 0 || l == 1 {
-		return true
-	}
-
-	obj := objs[0]
-	for i := 1; i < l; i++ {
-		if !reflect.DeepEqual(obj, objs[i]) {
-			return false
-		}
-	}
-	return true
-}
+func allEqual[T any](objs ...T) bool { _ = "STUB: not implemented"; return false }
 
 // Listeners retrieves the currently configured listeners from the underlying
 // proxy so that callers can gather this metadata to know which ports
 // and protocols are in use by the proxy.
 func (c *KongClient) Listeners(ctx context.Context) ([]kong.ProxyListener, []kong.StreamListener, error) {
-	var (
-		errg              errgroup.Group
-		errgCollect       errgroup.Group
-		listenersCh       = make(chan []kong.ProxyListener)
-		listeners         = make([][]kong.ProxyListener, 0)
-		streamListenersCh = make(chan []kong.StreamListener)
-		streamListeners   = make([][]kong.StreamListener, 0)
-	)
-
-	errgCollect.Go(func() error {
-		for {
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
-			case l, ok := <-listenersCh:
-				if !ok {
-					return nil
-				}
-				listeners = append(listeners, l)
-			}
-		}
-	})
-	errgCollect.Go(func() error {
-		for {
-			select {
-			case <-ctx.Done():
-				return ctx.Err()
-			case sl, ok := <-streamListenersCh:
-				if !ok {
-					return nil
-				}
-				streamListeners = append(streamListeners, sl)
-			}
-		}
-	})
-
-	// This lock here (which is shared with .Update()) prevents a data race
-	// between reading the client(s) and setting the last applied SHA via client's
-	// SetLastConfigSHA() method. It's not ideal but it should do for now.
-	c.lock.RLock()
-	gwClients := c.clientsProvider.GatewayClients()
-	c.logger.V(logging.DebugLevel).Info("Getting listeners from clients", "clients", lo.Map(gwClients, func(cl *adminapi.Client, _ int) string {
-		return cl.BaseRootURL()
-	}))
-	// If there are no ready clients yet, we should return an error of certain type to imply it.
-	if len(gwClients) == 0 {
-		c.lock.RUnlock()
-		return nil, nil, NoReadyGatewayClientsError{}
-	}
-	for _, cl := range gwClients {
-		errg.Go(func() error {
-			listeners, streamListeners, err := cl.AdminAPIClient().Listeners(ctx)
-			if err != nil {
-				return fmt.Errorf("failed to get listeners from %s: %w", cl.BaseRootURL(), err)
-			}
-			listenersCh <- listeners
-			streamListenersCh <- streamListeners
-
-			return nil
-		})
-	}
-	if err := errg.Wait(); err != nil {
-		c.lock.RUnlock()
-		return nil, nil, err
-	}
-	c.lock.RUnlock()
-	close(listenersCh)
-	close(streamListenersCh)
-	if err := errgCollect.Wait(); err != nil {
-		return nil, nil, err
-	}
-
-	if !allEqual(listeners...) {
-		return nil, nil, fmt.Errorf("not all listeners out of %d are the same", len(listeners))
-	}
-
-	if !allEqual(streamListeners...) {
-		return nil, nil, fmt.Errorf("not all stream listeners out of %d are the same", len(streamListeners))
-	}
-
-	var (
-		retListeners       []kong.ProxyListener
-		retStreamListeners []kong.StreamListener
-	)
-	if len(listeners) > 0 {
-		retListeners = listeners[0]
-	}
-	if len(streamListeners) > 0 {
-		retStreamListeners = streamListeners[0]
-	}
-
-	return retListeners, retStreamListeners, nil
+	_ = "STUB: not implemented"
+	return nil, nil, nil
 }
+
+// This lock here (which is shared with .Update()) prevents a data race
+// between reading the client(s) and setting the last applied SHA via client's
+// SetLastConfigSHA() method. It's not ideal but it should do for now.
+
+// If there are no ready clients yet, we should return an error of certain type to imply it.
 
 // -----------------------------------------------------------------------------
 // Dataplane Client - Kong - Reporting
@@ -411,35 +268,30 @@ func (c *KongClient) Listeners(ctx context.Context) ([]kong.ProxyListener, []kon
 // ObjectConfigured(obj) to determine whether an object has successfully been
 // configured for on the data-plane.
 func (c *KongClient) EnableKubernetesObjectReports(q *status.Queue) {
-	c.kubernetesObjectReportLock.Lock()
-	defer c.kubernetesObjectReportLock.Unlock()
-	c.kubernetesObjectStatusQueue = q
-	c.kubernetesObjectReportsEnabled = true
+	_ = "STUB: not implemented"
+	return
 }
 
 // AreKubernetesObjectReportsEnabled returns true or false whether this client has been
 // configured to report on Kubernetes objects which have been successfully
 // configured for in the data-plane.
 func (c *KongClient) AreKubernetesObjectReportsEnabled() bool {
-	c.kubernetesObjectReportLock.RLock()
-	defer c.kubernetesObjectReportLock.RUnlock()
-	return c.kubernetesObjectReportsEnabled
+	_ = "STUB: not implemented"
+	return false
 }
 
 // KubernetesObjectIsConfigured reports whether the provided object has active
 // configuration for itself successfully applied to the data-plane.
 func (c *KongClient) KubernetesObjectIsConfigured(obj client.Object) bool {
-	c.kubernetesObjectReportLock.RLock()
-	defer c.kubernetesObjectReportLock.RUnlock()
-	return c.kubernetesObjectReportsFilter.Get(obj) == k8sobj.ConfigurationStatusSucceeded
+	_ = "STUB: not implemented"
+	return false
 }
 
 // KubernetesObjectConfigurationStatus reports the status of applying provided object's
 // configuration to the data-plane.
 func (c *KongClient) KubernetesObjectConfigurationStatus(obj client.Object) k8sobj.ConfigurationStatus {
-	c.kubernetesObjectReportLock.RLock()
-	defer c.kubernetesObjectReportLock.RUnlock()
-	return c.kubernetesObjectReportsFilter.Get(obj)
+	_ = "STUB: not implemented"
+	return *new(k8sobj.ConfigurationStatus)
 }
 
 // -----------------------------------------------------------------------------
@@ -447,133 +299,51 @@ func (c *KongClient) KubernetesObjectConfigurationStatus(obj client.Object) k8so
 // -----------------------------------------------------------------------------
 
 // DBMode indicates which database the Kong Gateway is using.
-func (c *KongClient) DBMode() dpconf.DBMode {
-	c.lock.RLock()
-	defer c.lock.RUnlock()
-	return c.dbmode
-}
+func (c *KongClient) DBMode() dpconf.DBMode { _ = "STUB: not implemented"; return *new(dpconf.DBMode) }
 
 // Update parses the Cache present in the client and converts current
 // Kubernetes state into Kong objects and state, and then ships the
 // resulting configuration to the data-plane (Kong Admin API).
-func (c *KongClient) Update(ctx context.Context) error {
-	c.lock.Lock()
-	defer c.lock.Unlock()
+func (c *KongClient) Update(ctx context.Context) error { _ = "STUB: not implemented"; return nil }
 
-	// If Kong is running in dbless mode, we can fetch and store the last good configuration.
-	if c.dbmode.IsDBLessMode() {
-		// Fetch the last valid configuration from the proxy only in case there is no valid
-		// configuration already stored in memory. This can happen when KIC restarts and there
-		// already is a Kong Proxy with a valid configuration loaded.
-		if _, found := c.kongConfigFetcher.LastValidConfig(); !found {
-			if err := c.kongConfigFetcher.TryFetchingValidConfigFromGateways(ctx, c.logger, c.clientsProvider.GatewayClients(), c.kongConfigBuilder.CustomEntityTypes()); err != nil {
-				// If the client fails to fetch the last good configuration, we log it
-				// and carry on, as this is a condition that can be recovered with the following steps.
-				c.logger.Error(err, "Failed to fetch last good configuration from gateways")
-			}
-		}
-	}
+// If Kong is running in dbless mode, we can fetch and store the last good configuration.
 
-	// If FallbackConfiguration is enabled, we take a snapshot of the cache so that we operate on a consistent
-	// set of resources in case of failures being returned from Kong. As we're going to generate a fallback config
-	// based on the cache contents, we need to ensure it is not modified during the process.
-	var cacheSnapshot store.CacheStores
-	if c.kongConfig.FallbackConfiguration {
-		var newSnapshotHash store.SnapshotHash
-		var err error
-		// Empty snapshot hash means that the cache hasn't changed since the last snapshot was taken. That optimization can be used
-		// in main code path to avoid unnecessary processing. TODO: https://github.com/Kong/kubernetes-ingress-controller/issues/6095
-		cacheSnapshot, newSnapshotHash, err = c.cache.TakeSnapshotIfChanged(c.lastProcessedSnapshotHash)
-		if err != nil {
-			return fmt.Errorf("failed to take snapshot of cache: %w", err)
-		}
-		hasNewSnapshotToBeProcessed := newSnapshotHash != store.SnapshotHashEmpty
-		if !hasNewSnapshotToBeProcessed {
-			c.metricsRecorder.RecordProcessedConfigSnapshotCacheHit()
-		} else {
-			c.metricsRecorder.RecordProcessedConfigSnapshotCacheMiss()
-		}
-		if hasNewSnapshotToBeProcessed {
-			c.logger.V(logging.DebugLevel).Info("New configuration snapshot detected", "hash", newSnapshotHash)
-			c.lastProcessedSnapshotHash = newSnapshotHash
-			c.kongConfigBuilder.UpdateCache(cacheSnapshot)
-		}
+// Fetch the last valid configuration from the proxy only in case there is no valid
+// configuration already stored in memory. This can happen when KIC restarts and there
+// already is a Kong Proxy with a valid configuration loaded.
 
-		if allGatewaysAreInSync := lo.EveryBy(c.clientsProvider.GatewayClientsToConfigure(), func(cl *adminapi.Client) bool {
-			return cl.LastCacheStoresHash() == c.lastProcessedSnapshotHash
-		}); allGatewaysAreInSync {
-			c.logger.V(logging.DebugLevel).Info("All gateways are in sync; pushing config is not necessary, skipping")
-			return nil
-		}
-	}
+// If the client fails to fetch the last good configuration, we log it
+// and carry on, as this is a condition that can be recovered with the following steps.
 
-	c.logger.V(logging.DebugLevel).Info("Parsing kubernetes objects into data-plane configuration")
-	translationStart := time.Now()
-	parsingResult := c.kongConfigBuilder.BuildKongConfig()
-	translationDuration := time.Since(translationStart)
+// If FallbackConfiguration is enabled, we take a snapshot of the cache so that we operate on a consistent
+// set of resources in case of failures being returned from Kong. As we're going to generate a fallback config
+// based on the cache contents, we need to ensure it is not modified during the process.
 
-	if failuresCount := len(parsingResult.TranslationFailures); failuresCount > 0 {
-		c.metricsRecorder.RecordTranslationFailure(translationDuration)
-		c.metricsRecorder.RecordTranslationBrokenResources(failuresCount)
-		c.recordResourceFailureEvents(parsingResult.TranslationFailures, KongConfigurationTranslationFailedEventReason)
-		c.logger.V(logging.DebugLevel).Info("Translation failures occurred when building data-plane configuration", "count", failuresCount)
-	} else {
-		c.metricsRecorder.RecordTranslationSuccess(translationDuration)
-		c.metricsRecorder.RecordTranslationBrokenResources(0)
-		c.logger.V(logging.DebugLevel).Info("Successfully built data-plane configuration", "duration", translationDuration.String())
-	}
+// Empty snapshot hash means that the cache hasn't changed since the last snapshot was taken. That optimization can be used
+// in main code path to avoid unnecessary processing. TODO: https://github.com/Kong/kubernetes-ingress-controller/issues/6095
 
-	const isFallback = false
-	shas, gatewaysSyncErr := c.sendOutToGatewayClients(ctx, parsingResult.KongState, c.kongConfig, isFallback)
+// Taking into account the results of syncing configuration with Gateways and potential translation
+// failures, calculate the config status and update it.
 
-	// Taking into account the results of syncing configuration with Gateways and potential translation
-	// failures, calculate the config status and update it.
-	c.configStatusNotifier.NotifyGatewayConfigStatus(ctx, clients.GatewayConfigApplyStatus{
-		TranslationFailuresOccurred: len(parsingResult.TranslationFailures) > 0,
-		ApplyConfigFailed:           gatewaysSyncErr != nil,
-	})
+// In case of a failure in syncing configuration with Gateways, propagate the error.
 
-	// In case of a failure in syncing configuration with Gateways, propagate the error.
-	if gatewaysSyncErr != nil {
-		if recoveringErr := c.maybeTryRecoveringFromGatewaysSyncError(
-			ctx,
-			cacheSnapshot,
-			gatewaysSyncErr,
-		); recoveringErr != nil {
-			return fmt.Errorf("failed to recover from gateways sync error: %w", recoveringErr)
-		}
-		// Update result is positive only if gateways were successfully synced with the current config, so we still
-		// need to return the error here even if we succeeded recovering.
-		return gatewaysSyncErr
-	}
+// Update result is positive only if gateways were successfully synced with the current config, so we still
+// need to return the error here even if we succeeded recovering.
 
-	// Send configuration to Konnect only when successfully applied configuration to Kong Gateways run in cluster.
-	c.maybeUpdateKonnectKongState(parsingResult.KongState, isFallback)
-	// Gateways were successfully synced with the current configuration, so we can update the last valid cache snapshot.
-	c.maybePreserveTheLastValidConfigCache(cacheSnapshot)
+// Send configuration to Konnect only when successfully applied configuration to Kong Gateways run in cluster.
 
-	// report on configured Kubernetes objects if enabled
-	if c.AreKubernetesObjectReportsEnabled() {
-		// if the configuration SHAs that have just been pushed are different than
-		// what's been previously pushed.
-		if !slices.Equal(shas, c.SHAs) {
-			c.logger.V(logging.DebugLevel).Info("Triggering report for configured Kubernetes objects", "count",
-				len(parsingResult.ConfiguredKubernetesObjects))
-			c.triggerKubernetesObjectReport(parsingResult.ConfiguredKubernetesObjects, parsingResult.TranslationFailures)
-		} else {
-			c.logger.V(logging.DebugLevel).Info("No configuration change; resource status update not necessary, skipping")
-		}
-	}
-	return nil
-}
+// Gateways were successfully synced with the current configuration, so we can update the last valid cache snapshot.
+
+// report on configured Kubernetes objects if enabled
+
+// if the configuration SHAs that have just been pushed are different than
+// what's been previously pushed.
 
 // maybePreserveTheLastValidConfigCache preserves the last valid configuration cache if the `FallbackConfiguration`
 // feature gate is enabled and the `--enable-last-valid-config-fallback` flag is set.
 func (c *KongClient) maybePreserveTheLastValidConfigCache(lastValidCache store.CacheStores) {
-	if c.kongConfig.FallbackConfiguration && c.kongConfig.UseLastValidConfigForFallback {
-		c.logger.V(logging.DebugLevel).Info("Preserving the last valid configuration cache")
-		c.lastValidCacheSnapshot = &lastValidCache
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // maybeTryRecoveringFromGatewaysSyncError tries to recover from a configuration rejection if the error is of the expected
@@ -592,39 +362,19 @@ func (c *KongClient) maybeTryRecoveringFromGatewaysSyncError(
 	cacheSnapshot store.CacheStores,
 	gatewaysSyncErr error,
 ) error {
+	_ = "STUB: not implemented"
 	// If the error is not of the expected UpdateError type, we should log it and skip the recovery.
-	updateErr := sendconfig.UpdateError{}
-	if !errors.As(gatewaysSyncErr, &updateErr) {
-		c.logger.V(logging.DebugLevel).Info("Skipping recovery from gateways sync error - not enough details to recover",
-			"error", gatewaysSyncErr)
-		return nil
-	}
-
-	// If configuration was rejected by the gateways, we identified at least one broken object and FallbackConfiguration
-	// is enabled, we should generate a fallback configuration and push it to the gateways.
-	brokenObjects := extractBrokenObjectsFromUpdateError(updateErr)
-	if c.kongConfig.FallbackConfiguration && len(brokenObjects) > 0 {
-		recoveringErr := c.tryRecoveringWithFallbackConfiguration(ctx, cacheSnapshot, brokenObjects)
-		if recoveringErr == nil {
-			c.logger.Info("Successfully recovered from configuration rejection with fallback configuration")
-			return nil
-		}
-		// If we failed to recover using the fallback configuration, we should log the error and carry on with the last
-		// valid configuration.
-		c.logger.Error(recoveringErr, "Failed to recover from configuration rejection with fallback configuration")
-	}
-
-	// If FallbackConfiguration is disabled, we skipped or failed to recover using the fallback configuration, we should
-	// apply the last valid configuration to the gateways.
-	if state, found := c.kongConfigFetcher.LastValidConfig(); found {
-		const isFallback = true
-		if _, fallbackSyncErr := c.sendOutToGatewayClients(ctx, state, c.kongConfig, isFallback); fallbackSyncErr != nil {
-			return errors.Join(gatewaysSyncErr, fallbackSyncErr)
-		}
-		c.logger.V(logging.DebugLevel).Info("Due to errors in the current config, the last valid config has been pushed to Gateways")
-	}
 	return nil
 }
+
+// If configuration was rejected by the gateways, we identified at least one broken object and FallbackConfiguration
+// is enabled, we should generate a fallback configuration and push it to the gateways.
+
+// If we failed to recover using the fallback configuration, we should log the error and carry on with the last
+// valid configuration.
+
+// If FallbackConfiguration is disabled, we skipped or failed to recover using the fallback configuration, we should
+// apply the last valid configuration to the gateways.
 
 // tryRecoveringWithFallbackConfiguration tries to recover from a configuration rejection by generating a fallback
 // configuration excluding affected objects from the cache.
@@ -633,54 +383,17 @@ func (c *KongClient) tryRecoveringWithFallbackConfiguration(
 	currentCache store.CacheStores,
 	brokenObjects []fallback.ObjectHash,
 ) error {
-	if !currentCache.Available() {
-		return errors.New("failed to generate fallback configuration: cache snapshot not available")
-	}
-	// Generate a fallback cache snapshot.
-	fallbackCache, generatedCacheMetadata, err := c.generateFallbackCache(currentCache, brokenObjects)
-	if err != nil {
-		return fmt.Errorf("failed to generate fallback configuration: %w", err)
-	}
-	c.logFallbackCacheMetadata(generatedCacheMetadata)
-	if err := c.maybeSendFallbackConfigDiagnostics(ctx, generatedCacheMetadata); err != nil {
-		return fmt.Errorf("failed to send fallback configuration diagnostics: %w", err)
-	}
-
-	// Update the KongConfigBuilder with the fallback configuration and build the KongConfig.
-	translationStart := time.Now()
-	c.kongConfigBuilder.UpdateCache(fallbackCache)
-	fallbackParsingResult := c.kongConfigBuilder.BuildKongConfig()
-	translationDuration := time.Since(translationStart)
-
-	if failuresCount := len(fallbackParsingResult.TranslationFailures); failuresCount > 0 {
-		c.recordResourceFailureEvents(fallbackParsingResult.TranslationFailures, FallbackKongConfigurationTranslationFailedEventReason)
-		c.metricsRecorder.RecordFallbackTranslationBrokenResources(failuresCount)
-		c.metricsRecorder.RecordFallbackTranslationFailure(translationDuration)
-		c.logger.V(logging.DebugLevel).Info("Translation failures occurred when building fallback data-plane configuration", "count", failuresCount, "duration", translationDuration.String())
-	} else {
-		c.metricsRecorder.RecordFallbackTranslationBrokenResources(0)
-		c.metricsRecorder.RecordFallbackTranslationSuccess(translationDuration)
-		c.logger.V(logging.DebugLevel).Info("Successfully built fallback configuration from caches", "duration", translationDuration.String())
-	}
-
-	const isFallback = true
-	_, gatewaysSyncErr := c.sendOutToGatewayClients(ctx, fallbackParsingResult.KongState, c.kongConfig, isFallback)
-	if gatewaysSyncErr != nil {
-		return fmt.Errorf("failed to sync fallback configuration with gateways: %w", gatewaysSyncErr)
-	}
-	c.maybeUpdateKonnectKongState(fallbackParsingResult.KongState, isFallback)
-
-	// Report on configured Kubernetes objects if enabled for fallback configuration
-	if c.AreKubernetesObjectReportsEnabled() {
-		c.logger.V(logging.DebugLevel).Info("Triggering report for configured Kubernetes objects in fallback configuration",
-			"count", len(fallbackParsingResult.ConfiguredKubernetesObjects))
-		c.triggerKubernetesObjectReport(fallbackParsingResult.ConfiguredKubernetesObjects, fallbackParsingResult.TranslationFailures)
-	}
-
-	// Configuration was successfully recovered with the fallback configuration. Store the last valid configuration.
-	c.maybePreserveTheLastValidConfigCache(fallbackCache)
+	_ = "STUB: not implemented"
 	return nil
 }
+
+// Generate a fallback cache snapshot.
+
+// Update the KongConfigBuilder with the fallback configuration and build the KongConfig.
+
+// Report on configured Kubernetes objects if enabled for fallback configuration
+
+// Configuration was successfully recovered with the fallback configuration. Store the last valid configuration.
 
 // generateFallbackCache generates a fallback configuration based on the current cache and a set of broken objects.
 // It will either exclude the broken objects from the cache or backfill them from the last valid cache snapshot
@@ -689,32 +402,14 @@ func (c *KongClient) generateFallbackCache(
 	currentCache store.CacheStores,
 	brokenObjects []fallback.ObjectHash,
 ) (s store.CacheStores, metadata fallback.GeneratedCacheMetadata, err error) {
-	start := time.Now()
-	defer func() {
-		c.metricsRecorder.RecordFallbackCacheGenerationDuration(time.Since(start), err)
-	}()
-	if c.kongConfig.UseLastValidConfigForFallback {
-		return c.fallbackConfigGenerator.GenerateBackfillingBrokenObjects(
-			currentCache,
-			c.lastValidCacheSnapshot,
-			brokenObjects,
-		)
-	}
-	return c.fallbackConfigGenerator.GenerateExcludingBrokenObjects(
-		currentCache,
-		brokenObjects,
-	)
+	_ = "STUB: not implemented"
+	return *new(store.CacheStores), *new(fallback.GeneratedCacheMetadata), nil
 }
 
 // extractBrokenObjectsFromUpdateError extracts broken objects from the UpdateError.
 func extractBrokenObjectsFromUpdateError(err sendconfig.UpdateError) []fallback.ObjectHash {
-	var brokenObjects []client.Object
-	for _, resourceFailure := range err.ResourceFailures() {
-		brokenObjects = append(brokenObjects, resourceFailure.CausingObjects()...)
-	}
-	return lo.Map(brokenObjects, func(obj client.Object, _ int) fallback.ObjectHash {
-		return fallback.GetObjectHash(obj)
-	})
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // sendOutToGatewayClients will generate deck content (config) from the provided kong state
@@ -725,59 +420,24 @@ func (c *KongClient) sendOutToGatewayClients(
 	config sendconfig.Config,
 	isFallback bool,
 ) ([]string, error) {
-	gatewayClients := c.clientsProvider.GatewayClients()
-	if len(gatewayClients) == 0 {
-		c.logger.Error(
-			NoReadyGatewayClientsError{},
-			"Could not send configuration to gateways",
-		)
-		// Should not store the configuration in last valid config because the configuration is not validated on Kong gateway.
-		return c.SHAs, nil
-	}
-
-	gatewayClientsToConfigure := c.clientsProvider.GatewayClientsToConfigure()
-	configureGatewayClientURLs := lo.Map(gatewayClientsToConfigure, func(cl *adminapi.Client, _ int) string { return cl.BaseRootURL() })
-	c.logger.V(logging.DebugLevel).Info("Sending configuration to gateway clients", "urls", configureGatewayClientURLs)
-
-	shas, err := iter.MapErr(gatewayClientsToConfigure, func(client **adminapi.Client) (string, error) {
-		return c.sendToClient(ctx, *client, s, config, isFallback)
-	})
-	if err != nil {
-		return nil, err
-	}
-
-	// After a successful configuration update in DB mode,
-	// since only ONE gateway client is chosen to send requests and store SHA of latest configurations,
-	// we should propagate the SHA from the chosen client to other clients
-	// as well as they will pick the configuration from the shared database.
-	if c.dbmode.IsDBBacked() &&
-		len(gatewayClients) > 1 {
-		for _, client := range gatewayClients {
-			client.SetLastConfigSHA([]byte(shas[0]))
-
-			// If the last processed snapshot hash is not empty, we should set it to the clients as well.
-			// It can be empty when FallbackConfiguration feature gate is off.
-			if c.lastProcessedSnapshotHash != "" {
-				client.SetLastCacheStoresHash(c.lastProcessedSnapshotHash)
-			}
-		}
-	}
-
-	previousSHAs := c.SHAs
-	sort.Strings(shas)
-	c.SHAs = shas
-
-	c.kongConfigFetcher.StoreLastValidConfig(s)
-
-	return previousSHAs, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// Should not store the configuration in last valid config because the configuration is not validated on Kong gateway.
+
+// After a successful configuration update in DB mode,
+// since only ONE gateway client is chosen to send requests and store SHA of latest configurations,
+// we should propagate the SHA from the chosen client to other clients
+// as well as they will pick the configuration from the shared database.
+
+// If the last processed snapshot hash is not empty, we should set it to the clients as well.
+// It can be empty when FallbackConfiguration feature gate is off.
 
 // maybeUpdateKonnectKongState updates the KongState seen by Konnect if the konnectKongStateUpdater is set.
 func (c *KongClient) maybeUpdateKonnectKongState(s *kongstate.KongState, isFallback bool) {
-	if c.konnectKongStateUpdater == nil {
-		return
-	}
-	c.konnectKongStateUpdater.UpdateKongState(s, isFallback)
+	_ = "STUB: not implemented"
+	return
 }
 
 func (c *KongClient) sendToClient(
@@ -787,100 +447,29 @@ func (c *KongClient) sendToClient(
 	config sendconfig.Config,
 	isFallback bool,
 ) (string, error) {
-	logger := c.logger.WithValues("url", client.BaseRootURL())
-
-	deckGenParams := deckgen.GenerateDeckContentParams{
-		SelectorTags:                    config.FilterTags,
-		ExpressionRoutes:                config.ExpressionRoutes,
-		PluginSchemas:                   client.PluginSchemaStore(),
-		AppendStubEntityWhenConfigEmpty: config.InMemory,
-	}
-	targetContent := deckgen.ToDeckContent(ctx, logger, s, deckGenParams)
-	customEntities := make(sendconfig.CustomEntitiesByType)
-	for entityType, collection := range s.CustomEntities {
-		for _, entity := range collection.Entities {
-			customEntities[entityType] = append(customEntities[entityType], entity.Object)
-		}
-	}
-
-	sendDiagnostic := prepareSendDiagnosticFn(ctx, logger, c.diagnostic, s, targetContent, deckGenParams)
-
-	// apply the configuration update in Kong
-	timedCtx, cancel := context.WithTimeout(ctx, c.requestTimeout)
-	defer cancel()
-	newConfigSHA, err := sendconfig.PerformUpdate(
-		timedCtx,
-		logger,
-		client,
-		config,
-		targetContent,
-		customEntities,
-		c.metricsRecorder,
-		c.updateStrategyResolver,
-		c.configChangeDetector,
-		&c.diagnostic,
-		isFallback,
-	)
-	// Only record events on applying configuration to Kong gateway here.
-	// Nil error is expected to be passed to indicate success.
-	if !client.IsKonnect() {
-		c.recordApplyConfigurationEvents(err, client.BaseRootURL(), isFallback)
-	}
-	if err != nil {
-		var (
-			rawResponseBody    []byte
-			updateErr          sendconfig.UpdateError
-			responseParsingErr sendconfig.ResponseParsingError
-		)
-
-		switch {
-		case errors.As(err, &updateErr):
-			reason := KongConfigurationApplyFailedEventReason
-			if isFallback {
-				reason = FallbackKongConfigurationApplyFailedEventReason
-			}
-			c.recordResourceFailureEvents(updateErr.ResourceFailures(), reason)
-			rawResponseBody = updateErr.RawResponseBody()
-		case errors.As(err, &responseParsingErr):
-			rawResponseBody = responseParsingErr.ResponseBody()
-		}
-
-		sendDiagnostic(diagnostics.DumpMeta{
-			Failed:   true,
-			Hash:     string(newConfigSHA),
-			Fallback: isFallback,
-		}, rawResponseBody)
-
-		if err := ctx.Err(); err != nil {
-			logger.Error(err, "Exceeded Kong API timeout, consider increasing --proxy-timeout-seconds")
-		}
-		return "", fmt.Errorf("performing update for %s failed: %w", client.BaseRootURL(), err)
-	}
-	sendDiagnostic(diagnostics.DumpMeta{
-		Failed:   false,
-		Hash:     string(newConfigSHA),
-		Fallback: isFallback,
-	}, nil) // No error occurred.
-	// update the lastConfigSHA with the new updated checksum
-	client.SetLastConfigSHA(newConfigSHA)
-	client.SetLastCacheStoresHash(c.lastProcessedSnapshotHash)
-	return string(newConfigSHA), nil
+	_ = "STUB: not implemented"
+	return "", nil
 }
+
+// apply the configuration update in Kong
+
+// Only record events on applying configuration to Kong gateway here.
+// Nil error is expected to be passed to indicate success.
+
+// No error occurred.
+// update the lastConfigSHA with the new updated checksum
 
 // SetConfigStatusNotifier sets a notifier which notifies subscribers about configuration sending results.
 // Currently, it is used for uploading the node status to Konnect control plane.
 func (c *KongClient) SetConfigStatusNotifier(n clients.ConfigStatusNotifier) {
-	c.lock.Lock()
-	defer c.lock.Unlock()
-
-	c.configStatusNotifier = n
+	_ = "STUB: not implemented"
+	return
 }
 
 // SetKonnectKongStateUpdater sets the KonnectKongStateUpdater which updates the KongState seen by Konnect.
 func (c *KongClient) SetKonnectKongStateUpdater(u KonnectKongStateUpdater) {
-	c.lock.Lock()
-	defer c.lock.Unlock()
-	c.konnectKongStateUpdater = u
+	_ = "STUB: not implemented"
+	return
 }
 
 // -----------------------------------------------------------------------------
@@ -899,197 +488,76 @@ func prepareSendDiagnosticFn(
 	targetContent *file.Content,
 	deckGenParams deckgen.GenerateDeckContentParams,
 ) sendDiagnosticFn {
-	if diagnosticConfig == (diagnostics.Client{}) {
-		// noop, diagnostics won't be sent
-		return func(diagnostics.DumpMeta, []byte) {}
-	}
-
-	var config *file.Content
-	if diagnosticConfig.DumpsIncludeSensitive {
-		config = targetContent
-	} else {
-		redactedConfig := deckgen.ToDeckContent(ctx,
-			logger,
-			targetState.SanitizedCopy(util.DefaultUUIDGenerator{}),
-			deckGenParams,
-		)
-		config = redactedConfig
-	}
-
-	return func(meta diagnostics.DumpMeta, rawResponseBody []byte) {
-		// Given that we can send multiple configs to this channel and
-		// the fact that the API that exposes that can only expose 1 config
-		// at a time it means that users utilizing the diagnostics API
-		// might not see exactly what they intend to see i.e. come failures
-		// or successfully send configs might be covered by those send
-		// later on but we're OK with this limitation of said API.
-		select {
-		case diagnosticConfig.Configs <- diagnostics.ConfigDump{
-			Meta:            meta,
-			Config:          *config,
-			RawResponseBody: rawResponseBody,
-		}:
-			logger.V(logging.DebugLevel).Info("Shipping config to diagnostic server")
-		default:
-			logger.Error(nil, "Config diagnostic buffer full, dropping diagnostic config")
-		}
-	}
+	_ = "STUB: not implemented"
+	return *new(sendDiagnosticFn)
 }
+
+// noop, diagnostics won't be sent
+
+// Given that we can send multiple configs to this channel and
+// the fact that the API that exposes that can only expose 1 config
+// at a time it means that users utilizing the diagnostics API
+// might not see exactly what they intend to see i.e. come failures
+// or successfully send configs might be covered by those send
+// later on but we're OK with this limitation of said API.
 
 // triggerKubernetesObjectReport will update the KongClient with a set which
 // enables filtering for which objects are currently applied to the data-plane,
 // as well as updating the c.kubernetesObjectStatusQueue to queue those objects
 // for reconciliation so their statuses can be properly updated.
 func (c *KongClient) triggerKubernetesObjectReport(reportedObjects []client.Object, translationFailures []failures.ResourceFailure) {
+	_ = "STUB: not implemented"
 	// first a new set of the included objects for the most recent configuration
 	// needs to be generated.
-	set := k8sobj.ConfigurationStatusSet{}
-	for _, obj := range reportedObjects {
-		set.Insert(obj, true)
-	}
-
-	// in some situations, objects with translation failures are reported:
-	// https://github.com/Kong/kubernetes-ingress-controller/issues/3364
-	// so we override the failed configuration status from translation failures.
-	for _, translationFailure := range translationFailures {
-		for _, obj := range translationFailure.CausingObjects() {
-			set.Insert(obj, false)
-		}
-	}
-
-	c.updateKubernetesObjectReportFilter(set)
-
-	// after the filter has been updated we signal the status queue so that the
-	// control-plane can update the Kubernetes object statuses for affected objs.
-	// this has to be done in a separate loop so that the filter is in place
-	// before the objects are enqueued, as the filter is used by the control-plane
-	for _, obj := range UniqueObjects(reportedObjects, translationFailures) {
-		c.kubernetesObjectStatusQueue.Publish(obj)
-	}
+	return
 }
 
+// in some situations, objects with translation failures are reported:
+// https://github.com/Kong/kubernetes-ingress-controller/issues/3364
+// so we override the failed configuration status from translation failures.
+
+// after the filter has been updated we signal the status queue so that the
+// control-plane can update the Kubernetes object statuses for affected objs.
+// this has to be done in a separate loop so that the filter is in place
+// before the objects are enqueued, as the filter is used by the control-plane
+
 func UniqueObjects(reportedObjects []client.Object, resourceFailures []failures.ResourceFailure) []client.Object {
-	allCausingObjects := lo.FlatMap(resourceFailures, func(f failures.ResourceFailure, _ int) []client.Object {
-		return f.CausingObjects()
-	})
-	allObjects := slices.Concat(reportedObjects, allCausingObjects)
-	return lo.UniqBy(allObjects, func(obj client.Object) string {
-		return obj.GetObjectKind().GroupVersionKind().String() + "/" +
-			obj.GetNamespace() + "/" + obj.GetName()
-	})
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // updateKubernetesObjectReportFilter overrides the internal object set with
 // a new provided set.
 func (c *KongClient) updateKubernetesObjectReportFilter(set k8sobj.ConfigurationStatusSet) {
-	c.kubernetesObjectReportLock.Lock()
-	defer c.kubernetesObjectReportLock.Unlock()
-	c.kubernetesObjectReportsFilter = set
+	_ = "STUB: not implemented"
+	return
 }
 
 // recordResourceFailureEvents records warning Events for each causing object in each input resource failure, with the
 // provided reason.
 func (c *KongClient) recordResourceFailureEvents(resourceFailures []failures.ResourceFailure, reason string) {
-	for _, failure := range resourceFailures {
-		for _, obj := range failure.CausingObjects() {
-			gvk := obj.GetObjectKind().GroupVersionKind()
-			c.logger.V(logging.DebugLevel).Info(
-				"object failed to apply - recording a Warning event for object",
-				"name", obj.GetName(),
-				"namespace", obj.GetNamespace(),
-				"kind", gvk.Kind,
-				"apiVersion", gvk.GroupVersion().String(),
-				"reason", reason,
-				"message", failure.Message(),
-			)
-			c.eventRecorder.Event(obj, corev1.EventTypeWarning, reason, failure.Message())
-		}
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
 // recordApplyConfigurationEvents records event attached to KIC pod after KIC applied Kong configuration.
 func (c *KongClient) recordApplyConfigurationEvents(err error, rootURL string, isFallback bool) {
-	podNN, ok := c.controllerPodReference.Get()
-	if !ok {
-		// Can't record an event without a controller pod reference to attach to.
-		return
-	}
-
-	eventType := corev1.EventTypeNormal
-	reason := KongConfigurationApplySucceededEventReason
-	message := fmt.Sprintf("successfully applied Kong configuration to %s", rootURL)
-
-	if isFallback {
-		reason = FallbackKongConfigurationApplySucceededEventReason
-		message = fmt.Sprintf("successfully applied fallback Kong configuration to %s", rootURL)
-	}
-
-	if err != nil {
-		eventType = corev1.EventTypeWarning
-		reason = KongConfigurationApplyFailedEventReason
-		message = fmt.Sprintf("failed to apply Kong configuration to %s: %v", rootURL, err)
-
-		if isFallback {
-			reason = FallbackKongConfigurationApplyFailedEventReason
-			message = fmt.Sprintf("failed to apply fallback Kong configuration to %s: %v", rootURL, err)
-		}
-	}
-
-	pod := &corev1.Pod{
-		ObjectMeta: metav1.ObjectMeta{
-			Name:      podNN.Name,
-			Namespace: podNN.Namespace,
-		},
-	}
-	c.eventRecorder.Event(pod, eventType, reason, message)
+	_ = "STUB: not implemented"
+	return
 }
+
+// Can't record an event without a controller pod reference to attach to.
 
 func (c *KongClient) logFallbackCacheMetadata(metadata fallback.GeneratedCacheMetadata) {
-	log := c.logger.WithName("fallback-cache-generator")
-
-	// Log excluded objects.
-	for _, excluded := range metadata.ExcludedObjects {
-		gvk := excluded.Object.GetObjectKind().GroupVersionKind()
-		obj := excluded.Object
-		causingObjects := lo.Map(excluded.CausingObjects, func(causing fallback.ObjectHash, _ int) string {
-			return causing.String()
-		})
-		log.V(logging.DebugLevel).Info("Excluded object from fallback cache",
-			"kind", gvk.Kind,
-			"group", gvk.Group,
-			"namespace", obj.GetNamespace(),
-			"name", obj.GetName(),
-			"causing_objects", strings.Join(causingObjects, ","),
-		)
-	}
-
-	// Log backfilled objects.
-	for _, backfilled := range metadata.BackfilledObjects {
-		gvk := backfilled.Object.GetObjectKind().GroupVersionKind()
-		obj := backfilled.Object
-		causingObjects := lo.Map(backfilled.CausingObjects, func(causing fallback.ObjectHash, _ int) string {
-			return causing.String()
-		})
-		log.V(logging.DebugLevel).Info("Backfilled object in fallback cache",
-			"kind", gvk.Kind,
-			"group", gvk.Group,
-			"namespace", obj.GetNamespace(),
-			"name", obj.GetName(),
-			"causing_objects", strings.Join(causingObjects, ","),
-		)
-	}
+	_ = "STUB: not implemented"
+	return
 }
 
+// Log excluded objects.
+
+// Log backfilled objects.
+
 func (c *KongClient) maybeSendFallbackConfigDiagnostics(ctx context.Context, generatedCacheMetadata fallback.GeneratedCacheMetadata) error {
-	if ch := c.diagnostic.FallbackCacheMetadata; ch != nil {
-		select {
-		case ch <- generatedCacheMetadata:
-			c.logger.V(logging.DebugLevel).Info("Shipping fallback cache metadata to diagnostics server")
-		case <-ctx.Done():
-			return ctx.Err()
-		default:
-			c.logger.Error(nil, "Fallback cache metadata buffer full, dropping diagnostics")
-		}
-	}
+	_ = "STUB: not implemented"
 	return nil
 }

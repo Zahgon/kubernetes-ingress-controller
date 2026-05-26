@@ -2,8 +2,6 @@
 package metadata
 
 import (
-	"strings"
-
 	sdkkonnectmetadata "github.com/Kong/sdk-konnect-go/pkg/metadata"
 )
 
@@ -42,15 +40,6 @@ const (
 	NotSet       = "NOT_SET"
 )
 
-func projectNameFromRepo(repo string) string {
-	parts := strings.Split(repo, "/")
-	projectName := strings.TrimSpace(strings.TrimSuffix(parts[len(parts)-1], ".git"))
-	if projectName == "" {
-		return NotSet
-	}
-	return projectName
-}
+func projectNameFromRepo(repo string) string { _ = "STUB: not implemented"; return "" }
 
-func UserAgent() string {
-	return "kong-ingress-controller/" + Release
-}
+func UserAgent() string { _ = "STUB: not implemented"; return "" }

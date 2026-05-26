@@ -1,16 +1,12 @@
 package metrics
 
 import (
-	"errors"
 	"fmt"
-	"net"
 	"time"
 
 	"github.com/prometheus/client_golang/prometheus"
 	"github.com/samber/mo"
 	"sigs.k8s.io/controller-runtime/pkg/metrics"
-
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/dataplane/deckerrors"
 )
 
 // Recorder is an interface for recording metrics.
@@ -440,324 +436,167 @@ type GlobalCtrlRuntimeMetricsRecorder struct {
 }
 
 func NewGlobalCtrlRuntimeMetricsRecorder(instanceID InstanceID) *GlobalCtrlRuntimeMetricsRecorder {
-	return &GlobalCtrlRuntimeMetricsRecorder{instanceID: instanceID}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // RecordPushSuccess records a successful configuration push.
 func (c *GlobalCtrlRuntimeMetricsRecorder) RecordPushSuccess(p Protocol, d time.Duration, size mo.Option[int], dataplane string) {
-	dpOpt := withDataplane(dataplane)
-	c.recordPushCount(p, dpOpt)
-	c.recordPushDuration(p, d, dpOpt)
-	c.recordPushSuccessTime(dpOpt)
-	c.recordPushBrokenResources(0, dpOpt)
-	c.recordConfigPushSize(p, size, dpOpt)
+	_ = "STUB: not implemented"
+	return
 }
 
 // RecordPushFailure records a failed configuration push.
 func (c *GlobalCtrlRuntimeMetricsRecorder) RecordPushFailure(p Protocol, d time.Duration, size mo.Option[int], dataplane string, count int, err error) {
-	dpOpt := withDataplane(dataplane)
-	c.recordPushCount(p, dpOpt, withError(err))
-	c.recordPushDuration(p, d, dpOpt, withFailure())
-	c.recordPushBrokenResources(count, dpOpt)
-	c.recordConfigPushSize(p, size, dpOpt, withFailure())
+	_ = "STUB: not implemented"
+	return
 }
 
 // RecordTranslationSuccess records a successful configuration translation.
 func (c *GlobalCtrlRuntimeMetricsRecorder) RecordTranslationSuccess(duration time.Duration) {
-	translationCount.With(prometheus.Labels{
-		SuccessKey:    SuccessTrue,
-		InstanceIDKey: c.instanceID.String(),
-	}).Inc()
-	translationDuration.With(prometheus.Labels{
-		SuccessKey:    SuccessTrue,
-		InstanceIDKey: c.instanceID.String(),
-	}).Observe(float64(duration.Milliseconds()))
+	_ = "STUB: not implemented"
+	return
 }
 
 // RecordTranslationFailure records a failed configuration translation.
 func (c *GlobalCtrlRuntimeMetricsRecorder) RecordTranslationFailure(duration time.Duration) {
-	translationCount.With(prometheus.Labels{
-		SuccessKey:    SuccessFalse,
-		InstanceIDKey: c.instanceID.String(),
-	}).Inc()
-	translationDuration.With(prometheus.Labels{
-		SuccessKey:    SuccessFalse,
-		InstanceIDKey: c.instanceID.String(),
-	}).Observe(float64(duration.Milliseconds()))
+	_ = "STUB: not implemented"
+	return
 }
 
 // RecordTranslationBrokenResources records the number of resources failing translation.
 func (c *GlobalCtrlRuntimeMetricsRecorder) RecordTranslationBrokenResources(count int) {
-	translationBrokenResources.With(prometheus.Labels{
-		InstanceIDKey: c.instanceID.String(),
-	}).Set(float64(count))
+	_ = "STUB: not implemented"
+	return
 }
 
 // RecordFallbackTranslationFailure records a failed fallback configuration translation.
 func (c *GlobalCtrlRuntimeMetricsRecorder) RecordFallbackTranslationFailure(duration time.Duration) {
-	fallbackTranslationCount.With(prometheus.Labels{
-		SuccessKey:    SuccessFalse,
-		InstanceIDKey: c.instanceID.String(),
-	}).Inc()
-	fallbackTranslationDuration.With(prometheus.Labels{
-		SuccessKey:    SuccessFalse,
-		InstanceIDKey: c.instanceID.String(),
-	}).Observe(float64(duration))
+	_ = "STUB: not implemented"
+	return
 }
 
 // RecordFallbackTranslationSuccess records a failed fallback configuration translation.
 func (c *GlobalCtrlRuntimeMetricsRecorder) RecordFallbackTranslationSuccess(duration time.Duration) {
-	fallbackTranslationCount.With(prometheus.Labels{
-		SuccessKey:    SuccessTrue,
-		InstanceIDKey: c.instanceID.String(),
-	}).Inc()
-	fallbackTranslationDuration.With(prometheus.Labels{
-		SuccessKey:    SuccessTrue,
-		InstanceIDKey: c.instanceID.String(),
-	}).Observe(float64(duration))
+	_ = "STUB: not implemented"
+	return
 }
 
 // RecordProcessedConfigSnapshotCacheHit records a hit on the processed config snapshot cache.
 func (c *GlobalCtrlRuntimeMetricsRecorder) RecordProcessedConfigSnapshotCacheHit() {
-	processedConfigSnapshotCacheHit.With(prometheus.Labels{
-		InstanceIDKey: c.instanceID.String(),
-	}).Inc()
+	_ = "STUB: not implemented"
+	return
 }
 
 // RecordProcessedConfigSnapshotCacheMiss records a miss on the processed config snapshot cache.
 func (c *GlobalCtrlRuntimeMetricsRecorder) RecordProcessedConfigSnapshotCacheMiss() {
-	processedConfigSnapshotCacheMiss.With(prometheus.Labels{
-		InstanceIDKey: c.instanceID.String(),
-	}).Inc()
+	_ = "STUB: not implemented"
+	return
 }
 
 // RecordFallbackTranslationBrokenResources records the number of fallback resources failing translation.
 func (c *GlobalCtrlRuntimeMetricsRecorder) RecordFallbackTranslationBrokenResources(count int) {
-	fallbackTranslationBrokenResources.With(prometheus.Labels{
-		InstanceIDKey: c.instanceID.String(),
-	}).Set(float64(count))
+	_ = "STUB: not implemented"
+	return
 }
 
 // RecordFallbackPushSuccess records a successful fallback configuration push.
 func (c *GlobalCtrlRuntimeMetricsRecorder) RecordFallbackPushSuccess(
 	p Protocol, duration time.Duration, size mo.Option[int], dataplane string,
 ) {
-	dpOpt := withDataplane(dataplane)
-	c.recordFallbackPushCount(p, dpOpt)
-	c.recordFallbackPushDuration(p, duration, dpOpt)
-	c.recordFallbackPushSuccessTime(dpOpt)
-	c.recordFallbackPushBrokenResources(0, dpOpt)
-	c.recordFallbackConfigPushSize(p, size, dpOpt)
+	_ = "STUB: not implemented"
+	return
 }
 
 // RecordFallbackPushFailure records a failed fallback configuration push.
 func (c *GlobalCtrlRuntimeMetricsRecorder) RecordFallbackPushFailure(
 	p Protocol, duration time.Duration, size mo.Option[int], dataplane string, brokenResourcesCount int, err error,
 ) {
-	dpOpt := withDataplane(dataplane)
-	c.recordFallbackPushDuration(p, duration, dpOpt, withFailure())
-	c.recordFallbackPushCount(p, dpOpt, withError(err))
-	c.recordFallbackPushBrokenResources(brokenResourcesCount, dpOpt)
-	c.recordFallbackConfigPushSize(p, size, dpOpt, withFailure())
+	_ = "STUB: not implemented"
+	return
 }
 
 // RecordFallbackCacheGenerationDuration records the duration of a fallback cache generation.
 func (c *GlobalCtrlRuntimeMetricsRecorder) RecordFallbackCacheGenerationDuration(d time.Duration, err error) {
-	labels := prometheus.Labels{
-		SuccessKey:    SuccessTrue,
-		InstanceIDKey: c.instanceID.String(),
-	}
-	if err != nil {
-		labels[SuccessKey] = SuccessFalse
-	}
-	fallbackCacheGeneratingDuration.With(labels).Observe(float64(d.Milliseconds()))
+	_ = "STUB: not implemented"
+	return
 }
 
 type recordOption func(prometheus.Labels) prometheus.Labels
 
-func withError(err error) recordOption {
-	return func(l prometheus.Labels) prometheus.Labels {
-		l[FailureReasonKey] = pushFailureReason(err)
-		l[SuccessKey] = SuccessFalse
-		return l
-	}
-}
+func withError(err error) recordOption { _ = "STUB: not implemented"; return *new(recordOption) }
 
-func withFailure() recordOption {
-	return func(l prometheus.Labels) prometheus.Labels {
-		l[SuccessKey] = SuccessFalse
-		return l
-	}
-}
+func withFailure() recordOption { _ = "STUB: not implemented"; return *new(recordOption) }
 
 func withDataplane(dataplane string) recordOption {
-	return func(l prometheus.Labels) prometheus.Labels {
-		l[DataplaneKey] = dataplane
-		return l
-	}
+	_ = "STUB: not implemented"
+	return *new(recordOption)
 }
 
 func (c *GlobalCtrlRuntimeMetricsRecorder) recordPushCount(p Protocol, opts ...recordOption) {
-	labels := prometheus.Labels{
-		// although this is hardcoded to true here, the withError or withFailure opt function will flip it to false
-		SuccessKey:       SuccessTrue,
-		ProtocolKey:      string(p),
-		FailureReasonKey: "",
-		InstanceIDKey:    c.instanceID.String(),
-	}
-
-	for _, opt := range opts {
-		labels = opt(labels)
-	}
-
-	configPushCount.With(labels).Inc()
+	_ = "STUB: not implemented"
+	return
 }
+
+// although this is hardcoded to true here, the withError or withFailure opt function will flip it to false
 
 func (c *GlobalCtrlRuntimeMetricsRecorder) recordPushDuration(p Protocol, d time.Duration, opts ...recordOption) {
-	labels := prometheus.Labels{
-		// although this is hardcoded to true here, the withError or withFailure opt function will flip it to false
-		SuccessKey:    SuccessTrue,
-		ProtocolKey:   string(p),
-		InstanceIDKey: c.instanceID.String(),
-	}
-
-	for _, opt := range opts {
-		labels = opt(labels)
-	}
-
-	configPushDuration.With(labels).Observe(float64(d.Milliseconds()))
+	_ = "STUB: not implemented"
+	return
 }
 
+// although this is hardcoded to true here, the withError or withFailure opt function will flip it to false
+
 func (c *GlobalCtrlRuntimeMetricsRecorder) recordPushBrokenResources(count int, opts ...recordOption) {
-	labels := prometheus.Labels{
-		InstanceIDKey: c.instanceID.String(),
-	}
-
-	for _, opt := range opts {
-		labels = opt(labels)
-	}
-
-	configPushBrokenResources.With(labels).Set(float64(count))
+	_ = "STUB: not implemented"
+	return
 }
 
 func (c *GlobalCtrlRuntimeMetricsRecorder) recordPushSuccessTime(opts ...recordOption) {
-	labels := prometheus.Labels{
-		InstanceIDKey: c.instanceID.String(),
-	}
-
-	for _, opt := range opts {
-		labels = opt(labels)
-	}
-
-	configPushSuccessTime.With(labels).SetToCurrentTime()
+	_ = "STUB: not implemented"
+	return
 }
 
 func (c *GlobalCtrlRuntimeMetricsRecorder) recordFallbackPushCount(p Protocol, opts ...recordOption) {
-	labels := prometheus.Labels{
-		// Although this is hardcoded to true here, the withError or withFailure opt function will flip it to false.
-		SuccessKey:       SuccessTrue,
-		ProtocolKey:      string(p),
-		FailureReasonKey: "",
-		InstanceIDKey:    c.instanceID.String(),
-	}
-
-	for _, opt := range opts {
-		labels = opt(labels)
-	}
-
-	fallbackConfigPushCount.With(labels).Inc()
+	_ = "STUB: not implemented"
+	return
 }
+
+// Although this is hardcoded to true here, the withError or withFailure opt function will flip it to false.
 
 func (c *GlobalCtrlRuntimeMetricsRecorder) recordFallbackConfigPushSize(p Protocol, size mo.Option[int], opts ...recordOption) {
+	_ = "STUB: not implemented"
 	// When size is missing do not report this metric at all.
-	value, ok := size.Get()
-	if !ok {
-		return
-	}
-	// Although this is hardcoded to true here, the withError or withFailure opt function will flip it to false.
-	labels := prometheus.Labels{
-		SuccessKey:    SuccessTrue,
-		ProtocolKey:   string(p),
-		InstanceIDKey: c.instanceID.String(),
-	}
-
-	for _, opt := range opts {
-		labels = opt(labels)
-	}
-
-	fallbackConfigPushSize.With(labels).Set(float64(value))
+	return
 }
+
+// Although this is hardcoded to true here, the withError or withFailure opt function will flip it to false.
 
 func (c *GlobalCtrlRuntimeMetricsRecorder) recordConfigPushSize(p Protocol, size mo.Option[int], opts ...recordOption) {
+	_ = "STUB: not implemented"
 	// When size is missing do not report this metric at all.
-	value, ok := size.Get()
-	if !ok {
-		return
-	}
-	// Although this is hardcoded to true here, the withError or withFailure opt function will flip it to false.
-	labels := prometheus.Labels{
-		SuccessKey:    SuccessTrue,
-		ProtocolKey:   string(p),
-		InstanceIDKey: c.instanceID.String(),
-	}
-
-	for _, opt := range opts {
-		labels = opt(labels)
-	}
-
-	configPushSize.With(labels).Set(float64(value))
+	return
 }
 
+// Although this is hardcoded to true here, the withError or withFailure opt function will flip it to false.
+
 func (c *GlobalCtrlRuntimeMetricsRecorder) recordFallbackPushSuccessTime(opts ...recordOption) {
-	labels := prometheus.Labels{
-		InstanceIDKey: c.instanceID.String(),
-	}
-
-	for _, opt := range opts {
-		labels = opt(labels)
-	}
-
-	fallbackConfigPushSuccessTime.With(labels).SetToCurrentTime()
+	_ = "STUB: not implemented"
+	return
 }
 
 func (c *GlobalCtrlRuntimeMetricsRecorder) recordFallbackPushDuration(p Protocol, d time.Duration, opts ...recordOption) {
-	labels := prometheus.Labels{
-		// Although this is hardcoded to true here, the withError or withFailure opt function will flip it to false.
-		SuccessKey:    SuccessTrue,
-		ProtocolKey:   string(p),
-		InstanceIDKey: c.instanceID.String(),
-	}
-
-	for _, opt := range opts {
-		labels = opt(labels)
-	}
-
-	fallbackConfigPushDuration.With(labels).Observe(float64(d.Milliseconds()))
+	_ = "STUB: not implemented"
+	return
 }
 
+// Although this is hardcoded to true here, the withError or withFailure opt function will flip it to false.
+
 func (c *GlobalCtrlRuntimeMetricsRecorder) recordFallbackPushBrokenResources(brokenObjectsCount int, opts ...recordOption) {
-	labels := prometheus.Labels{
-		InstanceIDKey: c.instanceID.String(),
-	}
-
-	for _, opt := range opts {
-		labels = opt(labels)
-	}
-
-	fallbackConfigPushBrokenResources.With(labels).Set(float64(brokenObjectsCount))
+	_ = "STUB: not implemented"
+	return
 }
 
 // pushFailureReason extracts config push failure reason from an error returned
 // from sendconfig's onUpdateInMemoryMode or onUpdateDBMode.
-func pushFailureReason(err error) string {
-	var netErr net.Error
-	if errors.As(err, &netErr) {
-		return FailureReasonNetwork
-	}
-
-	if deckerrors.IsConflictErr(err) {
-		return FailureReasonConflict
-	}
-
-	return FailureReasonOther
-}
+func pushFailureReason(err error) string { _ = "STUB: not implemented"; return "" }

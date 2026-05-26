@@ -1,17 +1,7 @@
 package store
 
-import "reflect"
-
 // namespacedKeyFunc returns a key for a namespaced object.
-func namespacedKeyFunc(obj any) (string, error) {
-	v := reflect.Indirect(reflect.ValueOf(obj))
-	name := v.FieldByName("Name")
-	namespace := v.FieldByName("Namespace")
-	return namespace.String() + "/" + name.String(), nil
-}
+func namespacedKeyFunc(obj any) (string, error) { _ = "STUB: not implemented"; return "", nil }
 
 // clusterWideKeyFunc returns a key for a cluster-wide object.
-func clusterWideKeyFunc(obj any) (string, error) {
-	v := reflect.Indirect(reflect.ValueOf(obj))
-	return v.FieldByName("Name").String(), nil
-}
+func clusterWideKeyFunc(obj any) (string, error) { _ = "STUB: not implemented"; return "", nil }

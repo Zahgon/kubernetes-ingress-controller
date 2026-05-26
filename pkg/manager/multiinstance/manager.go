@@ -3,7 +3,6 @@ package multiinstance
 import (
 	"context"
 	"net/http"
-	"runtime/pprof"
 	"sync"
 
 	"github.com/go-logr/logr"
@@ -56,140 +55,54 @@ type Manager struct {
 type ManagerOption func(*Manager)
 
 func WithDiagnosticsExposer(exposer DiagnosticsExposer) ManagerOption {
-	return func(m *Manager) {
-		m.diagnosticsExposer = exposer
-	}
+	_ = "STUB: not implemented"
+	return *new(ManagerOption)
 }
 
 // NewManager creates a new multi-instance manager.
 func NewManager(logger logr.Logger, opts ...ManagerOption) *Manager {
-	m := &Manager{
-		logger:          logger,
-		instances:       make(map[manager.ID]*instance),
-		schedulingQueue: make(chan manager.ID, SchedulingQueueSize),
-	}
-
-	for _, opt := range opts {
-		opt(m)
-	}
-
-	return m
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Start starts the multi-instance manager and blocks until the context is canceled. It should only be called once.
-func (m *Manager) Start(ctx context.Context) error {
-	for {
-		select {
-		case <-ctx.Done():
-			return nil
-		case instanceID := <-m.schedulingQueue:
-			go m.runInstance(ctx, instanceID)
-		}
-	}
-}
+func (m *Manager) Start(ctx context.Context) error { _ = "STUB: not implemented"; return nil }
 
 // ScheduleInstance adds a new manager.Manager instance to the multi-instance manager and starts it immediately in a
 // separate goroutine. If an instance with the same ID already exists, it returns a InstanceWithIDAlreadyScheduledError error.
-func (m *Manager) ScheduleInstance(in ManagerInstance) error {
-	m.logger.Info("Scheduling instance", "instanceID", in.ID())
+func (m *Manager) ScheduleInstance(in ManagerInstance) error { _ = "STUB: not implemented"; return nil }
 
-	m.instancesLock.Lock()
-	defer m.instancesLock.Unlock()
+// Keep track of the instance, but do not start it from here.
 
-	if _, exists := m.instances[in.ID()]; exists {
-		return NewInstanceWithIDAlreadyScheduledError(in.ID())
-	}
-
-	// Keep track of the instance, but do not start it from here.
-	instance, err := newInstance(in, m.logger)
-	if err != nil {
-		return err
-	}
-	m.instances[in.ID()] = instance
-
-	// Send a signal to the scheduling channel to start the instance.
-	m.schedulingQueue <- in.ID()
-
-	return nil
-}
+// Send a signal to the scheduling channel to start the instance.
 
 // StopInstance stops a manager.Manager instance with the given ID. If no instance with the given ID exists, it returns
 // a InstanceNotFoundError error.
-func (m *Manager) StopInstance(instanceID manager.ID) error {
-	m.logger.Info("Stopping instance", "instanceID", instanceID)
+func (m *Manager) StopInstance(instanceID manager.ID) error { _ = "STUB: not implemented"; return nil }
 
-	m.instancesLock.Lock()
-	defer m.instancesLock.Unlock()
+// If diagnostics are enabled, unregister the instance from the diagnostics exposer.
 
-	in, exists := m.instances[instanceID]
-	if !exists {
-		return NewInstanceNotFoundError(instanceID)
-	}
-
-	// If diagnostics are enabled, unregister the instance from the diagnostics exposer.
-	if m.diagnosticsExposer != nil {
-		m.diagnosticsExposer.UnregisterInstance(instanceID)
-	}
-
-	// Send a signal to the instance to stop and let the running goroutine handle the cleanup.
-	in.Stop()
-
-	return nil
-}
+// Send a signal to the instance to stop and let the running goroutine handle the cleanup.
 
 // IsInstanceReady checks if a manager.Manager instance with the given ID is ready. If no instance with the given ID
 // exists, it returns a InstanceNotFoundError error.
-func (m *Manager) IsInstanceReady(id manager.ID) error {
-	m.instancesLock.RLock()
-	defer m.instancesLock.RUnlock()
-	in, ok := m.instances[id]
-	if !ok {
-		return NewInstanceNotFoundError(id)
-	}
-	return in.IsReady()
-}
+func (m *Manager) IsInstanceReady(id manager.ID) error { _ = "STUB: not implemented"; return nil }
 
 func (m *Manager) GetInstanceConfigHash(id manager.ID) (string, error) {
-	m.instancesLock.RLock()
-	defer m.instancesLock.RUnlock()
-	in, ok := m.instances[id]
-	if !ok {
-		return "", NewInstanceNotFoundError(id)
-	}
-	return in.ConfigHash(), nil
+	_ = "STUB: not implemented"
+	return "", nil
 }
 
 func (m *Manager) runInstance(ctx context.Context, instanceID manager.ID) {
-	m.instancesLock.RLock()
-	in, exists := m.instances[instanceID]
-	m.instancesLock.RUnlock()
-
-	if !exists {
-		// Instance was removed while waiting for the lock.
-		m.logger.WithValues("instanceID", instanceID).Info("Instance was removed while waiting for the lock")
-		return
-	}
-
-	m.logger.Info("Starting instance", "instanceID", instanceID)
-
-	// Wrap with pprof.Do to add instanceID to the pprof labels. That will make it easier to identify which instance
-	// is responsible for the CPU consumption.
-	pprof.Do(ctx, pprof.Labels("instanceID", instanceID.String()), func(ctx context.Context) {
-		go in.Run(ctx)
-	})
-
-	// If diagnostics are enabled, register the instance with the diagnostics exposer.
-	if m.diagnosticsExposer != nil {
-		m.diagnosticsExposer.RegisterInstance(instanceID, in.DiagnosticsHandler())
-	}
-
-	// Wait for the instance to stop or the parent context be done.
-	select {
-	case <-in.StopChannel():
-		m.logger.Info("Instance stopped, removing it from managed instances", "instanceID", instanceID)
-		m.instancesLock.Lock()
-		delete(m.instances, instanceID)
-		m.instancesLock.Unlock()
-	case <-ctx.Done():
-	}
+	_ = "STUB: not implemented"
+	return
 }
+
+// Instance was removed while waiting for the lock.
+
+// Wrap with pprof.Do to add instanceID to the pprof labels. That will make it easier to identify which instance
+// is responsible for the CPU consumption.
+
+// If diagnostics are enabled, register the instance with the diagnostics exposer.
+
+// Wait for the instance to stop or the parent context be done.

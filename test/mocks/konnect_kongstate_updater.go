@@ -15,12 +15,11 @@ type KonnectKongStateUpdaterCall struct {
 }
 
 func (k *KonnectKongStateUpdater) UpdateKongState(kongState *kongstate.KongState, isFallback bool) {
-	k.calls = append(k.calls, KonnectKongStateUpdaterCall{
-		KongState:  kongState,
-		IsFallback: isFallback,
-	})
+	_ = "STUB: not implemented"
+	return
 }
 
 func (k *KonnectKongStateUpdater) Calls() []KonnectKongStateUpdaterCall {
-	return k.calls
+	_ = "STUB: not implemented"
+	return nil
 }

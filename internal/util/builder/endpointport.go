@@ -1,7 +1,6 @@
 package builder
 
 import (
-	"github.com/samber/lo"
 	corev1 "k8s.io/api/core/v1"
 	discoveryv1 "k8s.io/api/discovery/v1"
 )
@@ -12,32 +11,29 @@ type EndpointPortBuilder struct {
 	ep discoveryv1.EndpointPort
 }
 
-func NewEndpointPort(port int32) *EndpointPortBuilder {
-	return &EndpointPortBuilder{
-		ep: discoveryv1.EndpointPort{
-			Port: lo.ToPtr(port),
-		},
-	}
-}
+func NewEndpointPort(port int32) *EndpointPortBuilder { _ = "STUB: not implemented"; return nil }
 
 // WithProtocol sets the protocol on the endpoint port.
 func (b *EndpointPortBuilder) WithProtocol(proto corev1.Protocol) *EndpointPortBuilder {
-	b.ep.Protocol = lo.ToPtr(proto)
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // WithName sets the name on the endpoint port.
 func (b *EndpointPortBuilder) WithName(name string) *EndpointPortBuilder {
-	b.ep.Name = lo.ToPtr(name)
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // Build returns the configured EndpointPort.
 func (b *EndpointPortBuilder) Build() discoveryv1.EndpointPort {
-	return b.ep
+	_ = "STUB: not implemented"
+
+	// IntoSlice returns the configured EndpointPort in a slice.
+	return *new(discoveryv1.EndpointPort)
 }
 
-// IntoSlice returns the configured EndpointPort in a slice.
 func (b *EndpointPortBuilder) IntoSlice() []discoveryv1.EndpointPort {
-	return []discoveryv1.EndpointPort{b.ep}
+	_ = "STUB: not implemented"
+	return nil
 }

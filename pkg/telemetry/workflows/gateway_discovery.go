@@ -2,8 +2,6 @@ package workflows
 
 import (
 	"context"
-	"errors"
-	"fmt"
 
 	"github.com/kong/kubernetes-telemetry/pkg/provider"
 	"github.com/kong/kubernetes-telemetry/pkg/telemetry"
@@ -18,15 +16,8 @@ type DiscoveredGatewaysCounter interface {
 }
 
 func NewGatewayDiscoveryWorkflow(gatewaysCounter DiscoveredGatewaysCounter) (telemetry.Workflow, error) {
-	w := telemetry.NewWorkflow(GatewayDiscoveryWorkflowName)
-
-	discoveredGatewaysCountProvider, err := NewDiscoveredGatewaysCountProvider(gatewaysCounter)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create discovered gateways count provider: %w", err)
-	}
-	w.AddProvider(discoveredGatewaysCountProvider)
-
-	return w, nil
+	_ = "STUB: not implemented"
+	return *new(telemetry.Workflow), nil
 }
 
 // DiscoveredGatewaysCountProvider is a provider that reports the number of currently discovered Gateways.
@@ -35,11 +26,8 @@ type DiscoveredGatewaysCountProvider struct {
 }
 
 func NewDiscoveredGatewaysCountProvider(counter DiscoveredGatewaysCounter) (*DiscoveredGatewaysCountProvider, error) {
-	if counter == nil {
-		return nil, errors.New("discovered gateways counter is required")
-	}
-
-	return &DiscoveredGatewaysCountProvider{counter: counter}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 const (
@@ -48,16 +36,14 @@ const (
 	DiscoveredGatewaysCountKey          = types.ProviderReportKey(DiscoveredGatewaysCountProviderName)
 )
 
-func (d *DiscoveredGatewaysCountProvider) Name() string {
-	return DiscoveredGatewaysCountProviderName
-}
+func (d *DiscoveredGatewaysCountProvider) Name() string { _ = "STUB: not implemented"; return "" }
 
 func (d *DiscoveredGatewaysCountProvider) Kind() provider.Kind {
-	return DiscoveredGatewaysCountProviderKind
+	_ = "STUB: not implemented"
+	return *new(provider.Kind)
 }
 
 func (d *DiscoveredGatewaysCountProvider) Provide(context.Context) (types.ProviderReport, error) {
-	return types.ProviderReport{
-		DiscoveredGatewaysCountKey: d.counter.GatewayClientsCount(),
-	}, nil
+	_ = "STUB: not implemented"
+	return *new(types.ProviderReport), nil
 }

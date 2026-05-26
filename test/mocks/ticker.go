@@ -14,19 +14,7 @@ const (
 	initialTickerDuration = 1000 * time.Hour
 )
 
-func NewTicker() *Ticker {
-	now := time.Now()
-
-	ticker := &Ticker{
-		sigClose: make(chan struct{}),
-		d:        initialTickerDuration,
-		ch:       make(chan time.Time, 1),
-		time:     now,
-		lastTick: now,
-	}
-
-	return ticker
-}
+func NewTicker() *Ticker { _ = "STUB: not implemented"; return nil }
 
 type Ticker struct {
 	lock     sync.RWMutex
@@ -37,54 +25,12 @@ type Ticker struct {
 	lastTick time.Time
 }
 
-func (t *Ticker) Stop() {
-	close(t.sigClose)
-}
+func (t *Ticker) Stop() { _ = "STUB: not implemented"; return }
 
-func (t *Ticker) Channel() <-chan time.Time {
-	return t.ch
-}
+func (t *Ticker) Channel() <-chan time.Time { _ = "STUB: not implemented"; return nil }
 
-func (t *Ticker) Now() time.Time {
-	t.lock.RLock()
-	defer t.lock.RUnlock()
-	return t.time
-}
+func (t *Ticker) Now() time.Time { _ = "STUB: not implemented"; return *new(time.Time) }
 
-func (t *Ticker) Reset(d time.Duration) {
-	select {
-	case <-t.sigClose:
-		return
-	default:
-	}
+func (t *Ticker) Reset(d time.Duration) { _ = "STUB: not implemented"; return }
 
-	now := time.Now()
-
-	t.lock.Lock()
-	defer t.lock.Unlock()
-
-	t.lastTick = now
-	t.time = now
-	t.d = d
-}
-
-func (t *Ticker) Add(d time.Duration) {
-	select {
-	case <-t.sigClose:
-		return
-	default:
-	}
-
-	t.lock.Lock()
-	defer t.lock.Unlock()
-
-	t.time = t.time.Add(d)
-
-	if t.time.Compare(t.lastTick.Add(t.d)) >= 0 {
-		select {
-		case <-t.sigClose:
-		case t.ch <- t.time:
-		}
-		t.lastTick = t.time
-	}
-}
+func (t *Ticker) Add(d time.Duration) { _ = "STUB: not implemented"; return }

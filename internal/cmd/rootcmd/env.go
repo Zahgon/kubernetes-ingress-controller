@@ -1,12 +1,7 @@
 package rootcmd
 
 import (
-	"fmt"
-	"os"
-	"strings"
-
 	"github.com/spf13/cobra"
-	"github.com/spf13/pflag"
 )
 
 const envKeyPrefix = "CONTROLLER_"
@@ -26,27 +21,6 @@ const envKeyPrefix = "CONTROLLER_"
 //
 // [1] https://carolynvanslyck.com/blog/2020/08/sting-of-the-viper/
 // [2] https://github.com/carolynvs/stingoftheviper
-func bindEnvVars(cmd *cobra.Command, _ []string) (err error) {
-	var envKey string
-	defer func() {
-		if r := recover(); r != nil {
-			err = fmt.Errorf("environment binding failed for variable %s: %v", envKey, r)
-		}
-	}()
+func bindEnvVars(cmd *cobra.Command, _ []string) (err error) { _ = "STUB: not implemented"; return nil }
 
-	cmd.Flags().VisitAll(func(f *pflag.Flag) {
-		envKey = fmt.Sprintf("%s%s", envKeyPrefix, strings.ToUpper(strings.ReplaceAll(f.Name, "-", "_")))
-
-		if f.Changed {
-			return // flags take precedence over environment variables
-		}
-
-		if envValue, envSet := os.LookupEnv(envKey); envSet {
-			if err := f.Value.Set(envValue); err != nil {
-				panic(err)
-			}
-		}
-	})
-
-	return
-}
+// flags take precedence over environment variables

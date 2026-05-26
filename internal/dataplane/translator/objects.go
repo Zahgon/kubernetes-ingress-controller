@@ -8,27 +8,11 @@ type ObjectsCollector struct {
 	objects []client.Object
 }
 
-func NewObjectsCollector() *ObjectsCollector {
-	return &ObjectsCollector{}
-}
+func NewObjectsCollector() *ObjectsCollector { _ = "STUB: not implemented"; return nil }
 
 // Add adds an object to the collector. Noop if the receiver is nil.
-func (p *ObjectsCollector) Add(obj client.Object) {
-	if p == nil {
-		return
-	}
-
-	p.objects = append(p.objects, obj)
-}
+func (p *ObjectsCollector) Add(obj client.Object) { _ = "STUB: not implemented"; return }
 
 // Pop returns the objects collected so far and resets the collector.
 // Returns nil if the receiver is nil.
-func (p *ObjectsCollector) Pop() []client.Object {
-	if p == nil {
-		return nil
-	}
-
-	objs := p.objects
-	p.objects = nil
-	return objs
-}
+func (p *ObjectsCollector) Pop() []client.Object { _ = "STUB: not implemented"; return nil }

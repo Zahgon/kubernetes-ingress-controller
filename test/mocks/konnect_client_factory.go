@@ -12,5 +12,6 @@ type KonnectClientFactory struct {
 }
 
 func (f *KonnectClientFactory) NewKonnectClient(context.Context) (*adminapi.KonnectClient, error) {
-	return f.Client, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }

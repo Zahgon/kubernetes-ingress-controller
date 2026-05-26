@@ -22,38 +22,32 @@ type AdminAPIDiscoverer struct {
 }
 
 func NewAdminAPIDiscoverer(apisToReturn sets.Set[adminapi.DiscoveredAdminAPI], errToReturn error) *AdminAPIDiscoverer {
-	return &AdminAPIDiscoverer{
-		apisToReturn: apisToReturn,
-		errToReturn:  errToReturn,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (m *AdminAPIDiscoverer) GetAdminAPIsForService(context.Context, client.Client, k8stypes.NamespacedName) (
 	sets.Set[adminapi.DiscoveredAdminAPI],
 	error,
 ) {
-	m.getAdminAPIsForServiceCalledTimes.Add(1)
-	if m.errToReturn != nil {
-		return nil, m.errToReturn
-	}
-	return m.apisToReturn, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (m *AdminAPIDiscoverer) AdminAPIsFromEndpointSlice(discoveryv1.EndpointSlice) (
 	sets.Set[adminapi.DiscoveredAdminAPI],
 	error,
 ) {
-	m.adminAPIsFromEndpointSliceCalledTimes.Add(1)
-	if m.errToReturn != nil {
-		return nil, m.errToReturn
-	}
-	return m.apisToReturn, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (m *AdminAPIDiscoverer) GetAdminAPIsForServiceCalledTimes() int {
-	return int(m.getAdminAPIsForServiceCalledTimes.Load())
+	_ = "STUB: not implemented"
+	return 0
 }
 
 func (m *AdminAPIDiscoverer) AdminAPIsFromEndpointSliceCalledTimes() int {
-	return int(m.adminAPIsFromEndpointSliceCalledTimes.Load())
+	_ = "STUB: not implemented"
+	return 0
 }

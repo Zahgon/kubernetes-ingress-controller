@@ -6,9 +6,4 @@ type NotFoundError struct {
 	Message string
 }
 
-func (e NotFoundError) Error() string {
-	if e.Message == "" {
-		return "not found"
-	}
-	return e.Message
-}
+func (e NotFoundError) Error() string { _ = "STUB: not implemented"; return "" }

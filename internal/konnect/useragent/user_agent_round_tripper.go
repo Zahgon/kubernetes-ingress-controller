@@ -2,14 +2,11 @@ package useragent
 
 import (
 	"net/http"
-
-	"github.com/kong/kubernetes-ingress-controller/v3/pkg/metadata"
 )
 
 func NewTransport(underlyingTransport http.RoundTripper) http.RoundTripper {
-	return &transport{
-		underlyingTransport: underlyingTransport,
-	}
+	_ = "STUB: not implemented"
+	return *new(http.RoundTripper)
 }
 
 type transport struct {
@@ -17,9 +14,6 @@ type transport struct {
 }
 
 func (t *transport) RoundTrip(req *http.Request) (*http.Response, error) {
-	req.Header.Add("User-Agent", metadata.UserAgent())
-	if t.underlyingTransport != nil {
-		return t.underlyingTransport.RoundTrip(req)
-	}
-	return http.DefaultTransport.RoundTrip(req)
+	_ = "STUB: not implemented"
+	return nil, nil
 }

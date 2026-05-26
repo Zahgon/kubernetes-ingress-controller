@@ -8,6 +8,4 @@ const (
 	RouterFlavorExpressions           RouterFlavor = "expressions"
 )
 
-func ShouldEnableExpressionRoutes(rf RouterFlavor) bool {
-	return rf == RouterFlavorExpressions
-}
+func ShouldEnableExpressionRoutes(rf RouterFlavor) bool { _ = "STUB: not implemented"; return false }

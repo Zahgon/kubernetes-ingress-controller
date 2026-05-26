@@ -2,15 +2,10 @@ package diagnostics
 
 import (
 	"context"
-	"errors"
-	"fmt"
 	"net/http"
-	"net/http/pprof"
 	"time"
 
 	"github.com/go-logr/logr"
-
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/manager/consts"
 )
 
 const (
@@ -41,77 +36,20 @@ type ServerOption func(*Server)
 
 // WithConfigDiagnostics enables the config diagnostics handler (with /debug/config/ prefix).
 func WithConfigDiagnostics(handler http.Handler) ServerOption {
-	return func(s *Server) {
-		s.configDiagnosticsHandler = handler
-	}
+	_ = "STUB: not implemented"
+	return *new(ServerOption)
 }
 
 // NewServer creates a diagnostics server. Listen() must be called to start the server.
 func NewServer(logger logr.Logger, cfg ServerConfig, opts ...ServerOption) Server {
-	s := Server{
-		logger: logger,
-		cfg:    cfg,
-	}
-
-	for _, opt := range opts {
-		opt(&s)
-	}
-
-	return s
+	_ = "STUB: not implemented"
+	return *new(Server)
 }
 
 // Listen starts up the HTTP server and blocks until ctx expires.
-func (s *Server) Listen(ctx context.Context) error {
-	const (
-		configPrefix = "/debug/config"
-		pprofPrefix  = "/debug/pprof"
-	)
+func (s *Server) Listen(ctx context.Context) error { _ = "STUB: not implemented"; return nil }
 
-	mux := http.NewServeMux()
-	if h := s.configDiagnosticsHandler; h != nil {
-		mux.Handle(fmt.Sprintf("%s/", configPrefix), http.StripPrefix(configPrefix, h))
-	}
-	if s.cfg.ProfilingEnabled {
-		mux.Handle(fmt.Sprintf("%s/", pprofPrefix), http.StripPrefix(pprofPrefix, profilingHandler()))
-	}
-
-	httpServer := &http.Server{
-		Addr:              fmt.Sprintf(":%d", s.cfg.ListenerPort),
-		Handler:           mux,
-		ReadHeaderTimeout: defaultHTTPReadHeaderTimeout,
-	}
-
-	go func() {
-		err := httpServer.ListenAndServe()
-		if err != nil {
-			if !errors.Is(err, http.ErrServerClosed) {
-				s.logger.Error(err, "Could not start diagnostics server")
-			}
-		}
-	}()
-
-	s.logger.Info("Diagnostics server is starting to listen", "addr", s.cfg.ListenerPort)
-
-	<-ctx.Done()
-
-	s.logger.Info("Shutting down diagnostics server")
-	ctx, cancel := context.WithTimeout(context.Background(), consts.DefaultGracefulShutdownTimeout)
-	defer cancel()
-	return httpServer.Shutdown(ctx) //nolint:contextcheck
-}
+//nolint:contextcheck
 
 // installProfilingHandlers adds the Profiling webservice to the given mux.
-func profilingHandler() *http.ServeMux {
-	mux := http.NewServeMux()
-	mux.HandleFunc("/", pprof.Index)
-	mux.HandleFunc("/heap", pprof.Index)
-	mux.HandleFunc("/mutex", pprof.Index)
-	mux.HandleFunc("/goroutine", pprof.Index)
-	mux.HandleFunc("/threadcreate", pprof.Index)
-	mux.HandleFunc("/block", pprof.Index)
-	mux.HandleFunc("/cmdline", pprof.Cmdline)
-	mux.HandleFunc("/profile", pprof.Profile)
-	mux.HandleFunc("/symbol", pprof.Symbol)
-	mux.HandleFunc("/trace", pprof.Trace)
-	return mux
-}
+func profilingHandler() *http.ServeMux { _ = "STUB: not implemented"; return nil }

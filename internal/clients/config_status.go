@@ -2,7 +2,6 @@ package clients
 
 import (
 	"context"
-	"time"
 
 	"github.com/go-logr/logr"
 )
@@ -39,24 +38,15 @@ type KonnectConfigUploadStatus struct {
 // CalculateConfigStatus calculates a clients.ConfigStatus that sums up the configuration synchronisation result as
 // a single enumerated value.
 func CalculateConfigStatus(g GatewayConfigApplyStatus, k KonnectConfigUploadStatus) ConfigStatus {
-	switch {
-	case !g.ApplyConfigFailed && !g.TranslationFailuresOccurred && !k.Failed:
-		return ConfigStatusOK
-	case !g.ApplyConfigFailed && g.TranslationFailuresOccurred && !k.Failed:
-		return ConfigStatusTranslationErrorHappened
-	case g.ApplyConfigFailed && !k.Failed: // We don't care about translation failures if we can't apply to gateways.
-		return ConfigStatusApplyFailed
-	case !g.ApplyConfigFailed && !g.TranslationFailuresOccurred && k.Failed:
-		return ConfigStatusOKKonnectApplyFailed
-	case !g.ApplyConfigFailed && g.TranslationFailuresOccurred && k.Failed:
-		return ConfigStatusTranslationErrorHappenedKonnectApplyFailed
-	case g.ApplyConfigFailed && k.Failed: // We don't care about translation failures if we can't apply to gateways.
-		return ConfigStatusApplyFailedKonnectApplyFailed
-	}
-
-	// Shouldn't happen.
-	return ConfigStatusUnknown
+	_ = "STUB: not implemented"
+	return *new(ConfigStatus)
 }
+
+// We don't care about translation failures if we can't apply to gateways.
+
+// We don't care about translation failures if we can't apply to gateways.
+
+// Shouldn't happen.
 
 type ConfigStatusNotifier interface {
 	NotifyGatewayConfigStatus(context.Context, GatewayConfigApplyStatus)
@@ -73,9 +63,13 @@ type NoOpConfigStatusNotifier struct{}
 var _ ConfigStatusNotifier = NoOpConfigStatusNotifier{}
 
 func (n NoOpConfigStatusNotifier) NotifyGatewayConfigStatus(_ context.Context, _ GatewayConfigApplyStatus) {
+	_ = "STUB: not implemented"
+	return
 }
 
 func (n NoOpConfigStatusNotifier) NotifyKonnectConfigStatus(_ context.Context, _ KonnectConfigUploadStatus) {
+	_ = "STUB: not implemented"
+	return
 }
 
 type ChannelConfigNotifier struct {
@@ -87,55 +81,30 @@ type ChannelConfigNotifier struct {
 var _ ConfigStatusNotifier = &ChannelConfigNotifier{}
 
 func NewChannelConfigNotifier(logger logr.Logger) *ChannelConfigNotifier {
-	return &ChannelConfigNotifier{
-		gatewayStatusCh: make(chan GatewayConfigApplyStatus),
-		konnectStatusCh: make(chan KonnectConfigUploadStatus),
-		logger:          logger,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // NotifyGatewayConfigStatus notifies status of sending configuration to Kong gateway(s).
 func (n *ChannelConfigNotifier) NotifyGatewayConfigStatus(ctx context.Context, status GatewayConfigApplyStatus) {
-	const notifyTimeout = time.Second
-
-	go func() {
-		timeout := time.NewTimer(notifyTimeout)
-		defer timeout.Stop()
-
-		select {
-		case n.gatewayStatusCh <- status:
-		case <-ctx.Done():
-			n.logger.Info("Context done, not notifying gateway config status", "status", status)
-		case <-timeout.C:
-			n.logger.Info("Timed out notifying gateway config status", "status", status)
-		}
-	}()
+	_ = "STUB: not implemented"
+	return
 }
 
 // NotifyKonnectConfigStatus notifies status of sending configuration to Konnect.
 func (n *ChannelConfigNotifier) NotifyKonnectConfigStatus(ctx context.Context, status KonnectConfigUploadStatus) {
-	const notifyTimeout = time.Second
-
-	go func() {
-		timeout := time.NewTimer(notifyTimeout)
-		defer timeout.Stop()
-
-		select {
-		case n.konnectStatusCh <- status:
-		case <-ctx.Done():
-			n.logger.Info("Context done, not notifying Konnect config status", "status", status)
-		case <-timeout.C:
-			n.logger.Info("Timed out notifying Konnect config status", "status", status)
-		}
-	}()
+	_ = "STUB: not implemented"
+	return
 }
 
 func (n *ChannelConfigNotifier) SubscribeGatewayConfigStatus() chan GatewayConfigApplyStatus {
+	_ = "STUB: not implemented"
 	// TODO: in case of multiple subscribers, we should use a fan-out pattern.
-	return n.gatewayStatusCh
+	return nil
 }
 
 func (n *ChannelConfigNotifier) SubscribeKonnectConfigStatus() chan KonnectConfigUploadStatus {
+	_ = "STUB: not implemented"
 	// TODO: in case of multiple subscribers, we should use a fan-out pattern.
-	return n.konnectStatusCh
+	return nil
 }

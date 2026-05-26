@@ -2,7 +2,6 @@ package admission
 
 import (
 	admissionv1 "k8s.io/api/admission/v1"
-	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 	k8stypes "k8s.io/apimachinery/pkg/types"
 )
 
@@ -13,38 +12,24 @@ type ResponseBuilder struct {
 	warnings []string
 }
 
-func NewResponseBuilder(uid k8stypes.UID) *ResponseBuilder {
-	return &ResponseBuilder{uid: uid}
-}
+func NewResponseBuilder(uid k8stypes.UID) *ResponseBuilder { _ = "STUB: not implemented"; return nil }
 
 func (r *ResponseBuilder) Allowed(allowed bool) *ResponseBuilder {
-	r.allowed = allowed
-	return r
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (r *ResponseBuilder) WithMessage(msg string) *ResponseBuilder {
-	r.message = msg
-	return r
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (r *ResponseBuilder) WithWarning(warning string) *ResponseBuilder {
-	r.warnings = append(r.warnings, warning)
-	return r
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (r *ResponseBuilder) Build() *admissionv1.AdmissionResponse {
-	var code int32
-	if !r.allowed {
-		code = 400
-	}
-
-	return &admissionv1.AdmissionResponse{
-		UID:     r.uid,
-		Allowed: r.allowed,
-		Result: &metav1.Status{
-			Message: r.message,
-			Code:    code,
-		},
-		Warnings: r.warnings,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }

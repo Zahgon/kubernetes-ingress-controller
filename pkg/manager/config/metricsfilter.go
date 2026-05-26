@@ -13,6 +13,4 @@ const (
 )
 
 // String returns the string representation of the MetricsFilter.
-func (mf MetricsAccessFilter) String() string {
-	return string(mf)
-}
+func (mf MetricsAccessFilter) String() string { _ = "STUB: not implemented"; return "" }

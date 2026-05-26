@@ -1,17 +1,8 @@
 package sendconfig
 
 import (
-	"encoding/json"
-	"fmt"
-	"strings"
-
 	"github.com/go-logr/logr"
 	"k8s.io/apimachinery/pkg/runtime/schema"
-
-	configurationv1 "github.com/kong/kubernetes-configuration/v2/api/configuration/v1"
-	configurationv1alpha1 "github.com/kong/kubernetes-configuration/v2/api/configuration/v1alpha1"
-
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/util"
 )
 
 // rawResourceError is a Kong configuration error associated with a Kubernetes resource with Kubernetes metadata stored
@@ -83,132 +74,29 @@ type FlatError struct {
 // parseFlatEntityErrors takes a Kong /config error response body and parses its "fields.flattened_errors" value
 // into errors associated with Kubernetes resources.
 func parseFlatEntityErrors(body []byte, logger logr.Logger) ([]ResourceError, error) {
+	_ = "STUB: not implemented"
 	// Directly return here to avoid the misleading "could not unmarshal config" message appear in logs.
-	if len(body) == 0 {
-		return nil, nil
-	}
-
-	var configError ConfigError
-
-	err := json.Unmarshal(body, &configError)
-	if err != nil {
-		// we _should_ arguably be able to parse the "message" field into a ConfigError even if we can't parse a full set
-		// of flattened errors, but for some reason those incomplete errors still don't unmarshal. as a fallback, try and
-		// yank the field out via a more basic unmarshal target
-		fallback := map[string]any{}
-		if fallbackErr := json.Unmarshal(body, &fallback); fallbackErr == nil {
-			if message, ok := fallback["message"]; ok {
-				logger.Error(nil, "Could not fully parse config error", "message", message)
-			}
-		}
-		return nil, NewResponseParsingError(body)
-	}
-	if len(configError.Flattened) == 0 {
-		if len(configError.Message) > 0 {
-			logger.Error(nil, "Config error missing per-resource errors", "message", configError.Message)
-		} else {
-			logger.Error(nil, "Config error missing per-resource and message", "message", configError.Message)
-		}
-	}
-
-	resourceErrors := make([]ResourceError, 0, len(configError.Flattened))
-	for _, ee := range configError.Flattened {
-		raw := flattenedErrorIntoRaw(ee, logger)
-		parsed, err := parseRawResourceError(raw)
-		if err != nil {
-			logger.Error(err, "API error returned from the gateway for an entity is missing Kubernetes metadata in tags, Kubernetes Event won't be created",
-				"name", ee.Name,
-				"id", ee.ID,
-				"tags", ee.Tags,
-				"type", ee.Type,
-				"raw_error", ee,
-			)
-			continue
-		}
-		resourceErrors = append(resourceErrors, parsed)
-	}
-	return resourceErrors, nil
+	return nil, nil
 }
+
+// we _should_ arguably be able to parse the "message" field into a ConfigError even if we can't parse a full set
+// of flattened errors, but for some reason those incomplete errors still don't unmarshal. as a fallback, try and
+// yank the field out via a more basic unmarshal target
 
 func flattenedErrorIntoRaw(ee FlatEntityError, logger logr.Logger) rawResourceError {
-	raw := rawResourceError{
-		Name:     ee.Name,
-		ID:       ee.ID,
-		Tags:     ee.Tags,
-		Problems: map[string]string{},
-	}
-	for _, p := range ee.Errors {
-		if len(p.Message) > 0 && len(p.Messages) > 0 {
-			logger.Error(nil, "Entity has both single and array errors for field",
-				"name", ee.Name, "field", p.Field)
-			continue
-		}
-		if len(p.Message) > 0 {
-			switch p.Type {
-			case FlatErrorTypeField:
-				// If the error is associated with a single field, store it in the map under the field name.
-				raw.Problems[p.Field] = p.Message
-			case FlatErrorTypeEntity:
-				// If the error is associated with a whole entity, store it in the map under the entity type and name.
-				raw.Problems[fmt.Sprintf("%s:%s", ee.Type, ee.Name)] = p.Message
-			}
-		}
-		for i, message := range p.Messages {
-			if len(message) > 0 {
-				raw.Problems[fmt.Sprintf("%s[%d]", p.Field, i)] = message
-			}
-		}
-	}
-	return raw
+	_ = "STUB: not implemented"
+	return *new(rawResourceError)
 }
+
+// If the error is associated with a single field, store it in the map under the field name.
+
+// If the error is associated with a whole entity, store it in the map under the entity type and name.
 
 // parseRawResourceError takes a raw resource error and parses its tags into Kubernetes metadata. If critical tags are
 // missing, it returns an error indicating the missing tag.
 func parseRawResourceError(raw rawResourceError) (ResourceError, error) {
-	re := ResourceError{
-		Problems: raw.Problems,
-	}
-
-	var gvk schema.GroupVersionKind
-	for _, tag := range raw.Tags {
-		switch {
-		case strings.HasPrefix(tag, util.K8sNameTagPrefix):
-			re.Name = strings.TrimPrefix(tag, util.K8sNameTagPrefix)
-		case strings.HasPrefix(tag, util.K8sNamespaceTagPrefix):
-			re.Namespace = strings.TrimPrefix(tag, util.K8sNamespaceTagPrefix)
-		case strings.HasPrefix(tag, util.K8sKindTagPrefix):
-			gvk.Kind = strings.TrimPrefix(tag, util.K8sKindTagPrefix)
-		case strings.HasPrefix(tag, util.K8sVersionTagPrefix):
-			gvk.Version = strings.TrimPrefix(tag, util.K8sVersionTagPrefix)
-		case strings.HasPrefix(tag, util.K8sGroupTagPrefix):
-			gvk.Group = strings.TrimPrefix(tag, util.K8sGroupTagPrefix)
-		case strings.HasPrefix(tag, util.K8sUIDTagPrefix):
-			re.UID = strings.TrimPrefix(tag, util.K8sUIDTagPrefix)
-		}
-	}
-
-	re.APIVersion, re.Kind = gvk.ToAPIVersionAndKind()
-	if re.Name == "" {
-		return re, fmt.Errorf("resource error has no name tag")
-	}
-	if re.Namespace == "" && !gvkIsClusterScoped(gvk) {
-		return re, fmt.Errorf("resource error has no namespace tag, name: %s", raw.Name)
-	}
-	if re.Kind == "" {
-		return re, fmt.Errorf("resource error has not enough kind, group, version tags, name: %s", raw.Name)
-	}
-	if re.UID == "" {
-		return re, fmt.Errorf("resource error has no uid tag, name: %s", raw.Name)
-	}
-	return re, nil
+	_ = "STUB: not implemented"
+	return *new(ResourceError), nil
 }
 
-func gvkIsClusterScoped(gvk schema.GroupVersionKind) bool {
-	if gvk.Group == configurationv1.GroupVersion.Group && gvk.Version == configurationv1.GroupVersion.Version {
-		return gvk.Kind == "KongClusterPlugin" || gvk.Kind == "KongLicense"
-	}
-	if gvk.Group == configurationv1alpha1.GroupVersion.Group && gvk.Version == configurationv1alpha1.GroupVersion.Version {
-		return gvk.Kind == "KongVault"
-	}
-	return false
-}
+func gvkIsClusterScoped(gvk schema.GroupVersionKind) bool { _ = "STUB: not implemented"; return false }

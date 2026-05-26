@@ -18,31 +18,31 @@ type Dataplane struct {
 	ObjectsStatuses map[string]map[string]k8sobj.ConfigurationStatus
 }
 
-func (d Dataplane) UpdateObject(_ client.Object) error {
-	return nil
-}
+func (d Dataplane) UpdateObject(_ client.Object) error { _ = "STUB: not implemented"; return nil }
 
-func (d Dataplane) DeleteObject(_ client.Object) error {
-	return nil
-}
+func (d Dataplane) DeleteObject(_ client.Object) error { _ = "STUB: not implemented"; return nil }
 
 func (d Dataplane) ObjectExists(obj client.Object) (bool, error) {
-	_, exists := d.ObjectsStatuses[obj.GetNamespace()][obj.GetName()]
-	return exists, nil
+	_ = "STUB: not implemented"
+	return false, nil
 }
 
 func (d Dataplane) Listeners(context.Context) ([]kong.ProxyListener, []kong.StreamListener, error) {
+	_ = "STUB: not implemented"
 	return nil, nil, nil
 }
 
 func (d Dataplane) AreKubernetesObjectReportsEnabled() bool {
-	return d.KubernetesObjectReportsEnabled
+	_ = "STUB: not implemented"
+	return false
 }
 
 func (d Dataplane) KubernetesObjectConfigurationStatus(obj client.Object) k8sobj.ConfigurationStatus {
-	return d.ObjectsStatuses[obj.GetNamespace()][obj.GetName()]
+	_ = "STUB: not implemented"
+	return *new(k8sobj.ConfigurationStatus)
 }
 
 func (d Dataplane) KubernetesObjectIsConfigured(obj client.Object) bool {
-	return d.ObjectsStatuses[obj.GetNamespace()][obj.GetName()] == k8sobj.ConfigurationStatusSucceeded
+	_ = "STUB: not implemented"
+	return false
 }

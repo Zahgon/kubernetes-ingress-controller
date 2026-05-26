@@ -1,10 +1,5 @@
 package atc
 
-import (
-	"fmt"
-	"strings"
-)
-
 // This file defines the field types, field transforms, and field constants used in Kong's expression router.
 // https://docs.konghq.com/gateway/latest/reference/router-expressions-language/ is the upstream reference that
 // describes these fields.
@@ -15,31 +10,27 @@ type TransformLower struct {
 	inner LHS
 }
 
-func (t TransformLower) FieldType() FieldType {
-	return FieldTypeString
-}
+func (t TransformLower) FieldType() FieldType { _ = "STUB: not implemented"; return *new(FieldType) }
 
-func (t TransformLower) String() string {
-	return fmt.Sprintf("lower(%s)", t.inner.String())
-}
+func (t TransformLower) String() string { _ = "STUB: not implemented"; return "" }
 
 func NewTransformerLower(inner LHS) TransformLower {
-	return TransformLower{inner: inner}
+	_ = "STUB: not implemented"
+	return *new(TransformLower)
 }
 
 // StringField is defined for fields with constant name and having string type.
 // The inner string value is the name of the field.
 type StringField string
 
-func (f StringField) FieldType() FieldType {
-	return FieldTypeString
-}
+func (f StringField) FieldType() FieldType { _ = "STUB: not implemented"; return *new(FieldType) }
 
 func (f StringField) String() string {
-	return string(f)
-}
+	_ = "STUB: not implemented"
 
-// https://docs.konghq.com/gateway/latest/reference/router-expressions-language/#available-fields
+	// https://docs.konghq.com/gateway/latest/reference/router-expressions-language/#available-fields
+	return ""
+}
 
 const (
 	FieldNetProtocol StringField = "net.protocol"
@@ -53,15 +44,14 @@ const (
 // The inner string value is the name of the field.
 type IntField string
 
-func (f IntField) FieldType() FieldType {
-	return FieldTypeInt
-}
+func (f IntField) FieldType() FieldType { _ = "STUB: not implemented"; return *new(FieldType) }
 
 func (f IntField) String() string {
-	return string(f)
-}
+	_ = "STUB: not implemented"
 
-// https://docs.konghq.com/gateway/latest/reference/router-expressions-language/#available-fields
+	// https://docs.konghq.com/gateway/latest/reference/router-expressions-language/#available-fields
+	return ""
+}
 
 const (
 	FieldNetDstPort          IntField = "net.dst.port"
@@ -73,26 +63,18 @@ type HTTPHeaderField struct {
 	HeaderName string
 }
 
-func (f HTTPHeaderField) FieldType() FieldType {
-	return FieldTypeString
-}
+func (f HTTPHeaderField) FieldType() FieldType { _ = "STUB: not implemented"; return *new(FieldType) }
 
-func (f HTTPHeaderField) String() string {
-	return "http.headers." + strings.ToLower(strings.ReplaceAll(f.HeaderName, "-", "_"))
-}
+func (f HTTPHeaderField) String() string { _ = "STUB: not implemented"; return "" }
 
 // HTTPQueryField extracts the value of an HTTP query parameter from the query string of the request.
 type HTTPQueryField struct {
 	QueryParamName string
 }
 
-func (f HTTPQueryField) FieldType() FieldType {
-	return FieldTypeString
-}
+func (f HTTPQueryField) FieldType() FieldType { _ = "STUB: not implemented"; return *new(FieldType) }
 
-func (f HTTPQueryField) String() string {
-	return "http.queries." + f.QueryParamName
-}
+func (f HTTPQueryField) String() string { _ = "STUB: not implemented"; return "" }
 
 // HTTPPathSingleSegmentField represensts a single segment of HTTP path with 0 based index.
 type HTTPPathSingleSegmentField struct {
@@ -100,12 +82,11 @@ type HTTPPathSingleSegmentField struct {
 }
 
 func (f HTTPPathSingleSegmentField) FieldType() FieldType {
-	return FieldTypeString
+	_ = "STUB: not implemented"
+	return *new(FieldType)
 }
 
-func (f HTTPPathSingleSegmentField) String() string {
-	return fmt.Sprintf("http.path.segments.%d", f.Index)
-}
+func (f HTTPPathSingleSegmentField) String() string { _ = "STUB: not implemented"; return "" }
 
 // HTTPPathSegmentIntervalField represents a closed interval of segments in HTTP path.
 type HTTPPathSegmentIntervalField struct {
@@ -114,9 +95,8 @@ type HTTPPathSegmentIntervalField struct {
 }
 
 func (f HTTPPathSegmentIntervalField) FieldType() FieldType {
-	return FieldTypeString
+	_ = "STUB: not implemented"
+	return *new(FieldType)
 }
 
-func (f HTTPPathSegmentIntervalField) String() string {
-	return fmt.Sprintf("http.path.segments.%d_%d", f.Start, f.End)
-}
+func (f HTTPPathSegmentIntervalField) String() string { _ = "STUB: not implemented"; return "" }

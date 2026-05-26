@@ -12,18 +12,11 @@ type AdminAPIClientFactory struct {
 }
 
 func NewAdminAPIClientFactory(errorsToReturn map[string]error) *AdminAPIClientFactory {
-	if errorsToReturn == nil {
-		errorsToReturn = make(map[string]error)
-	}
-	return &AdminAPIClientFactory{
-		errorsToReturn: errorsToReturn,
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (m *AdminAPIClientFactory) CreateAdminAPIClient(_ context.Context, api adminapi.DiscoveredAdminAPI) (*adminapi.Client, error) {
-	err, ok := m.errorsToReturn[api.Address]
-	if !ok {
-		return adminapi.NewTestClient(api.Address)
-	}
-	return nil, err
+	_ = "STUB: not implemented"
+	return nil, nil
 }

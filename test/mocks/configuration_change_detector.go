@@ -16,5 +16,6 @@ type ConfigurationChangeDetector struct {
 func (m ConfigurationChangeDetector) HasConfigurationChanged(
 	context.Context, []byte, []byte, *file.Content, sendconfig.StatusClient,
 ) (bool, error) {
-	return m.ConfigurationChanged, nil
+	_ = "STUB: not implemented"
+	return false, nil
 }

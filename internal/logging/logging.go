@@ -1,7 +1,6 @@
 package logging
 
 import (
-	"fmt"
 	"io"
 
 	"go.uber.org/zap"
@@ -42,64 +41,18 @@ var zapLevels = map[string]zapcore.Level{
 }
 
 func makeLogger(level string, formatter string, output io.Writer) (*zap.Logger, error) {
-	logLevel, err := getZapLevel(level)
-	if err != nil {
-		return nil, fmt.Errorf("setting log level failed: %w", err)
-	}
-	levelFunc := zap.LevelEnablerFunc(func(lvl zapcore.Level) bool {
-		// note that zapr flips the sign of Info V-levels, so V(2) results in lvl=-2 here
-		return lvl >= logLevel
-	})
-
-	encoder, err := GetZapEncoding(formatter)
-	if err != nil {
-		return nil, fmt.Errorf("setting log formatter failed: %w", err)
-	}
-	core := zapcore.NewCore(encoder, zapcore.AddSync(output), levelFunc)
-
-	return zap.New(core), nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
+// note that zapr flips the sign of Info V-levels, so V(2) results in lvl=-2 here
+
 func getZapLevel(level string) (zapcore.Level, error) {
-	res, ok := zapLevels[level]
-	if !ok {
-		return 0, fmt.Errorf("%q is not a valid log level", level)
-	}
-	return res, nil
+	_ = "STUB: not implemented"
+	return *new(zapcore.Level), nil
 }
 
 func GetZapEncoding(typ string) (zapcore.Encoder, error) {
-	switch typ {
-	case "text", "console":
-		return zapcore.NewConsoleEncoder(zapcore.EncoderConfig{
-			TimeKey:        "time",
-			LevelKey:       "level",
-			NameKey:        "logger",
-			CallerKey:      "caller",
-			FunctionKey:    zapcore.OmitKey,
-			MessageKey:     "msg",
-			StacktraceKey:  "stacktrace",
-			LineEnding:     zapcore.DefaultLineEnding,
-			EncodeLevel:    zapcore.LowercaseLevelEncoder,
-			EncodeTime:     zapcore.RFC3339TimeEncoder,
-			EncodeDuration: zapcore.SecondsDurationEncoder,
-			EncodeCaller:   zapcore.ShortCallerEncoder,
-		}), nil
-	case "json":
-		return zapcore.NewJSONEncoder(zapcore.EncoderConfig{
-			TimeKey:        "time",
-			LevelKey:       "level",
-			NameKey:        "logger",
-			CallerKey:      "caller",
-			FunctionKey:    zapcore.OmitKey,
-			MessageKey:     "msg",
-			StacktraceKey:  "stacktrace",
-			LineEnding:     zapcore.DefaultLineEnding,
-			EncodeLevel:    zapcore.LowercaseLevelEncoder,
-			EncodeTime:     zapcore.RFC3339TimeEncoder,
-			EncodeDuration: zapcore.SecondsDurationEncoder,
-			EncodeCaller:   zapcore.ShortCallerEncoder,
-		}), nil
-	}
-	return nil, fmt.Errorf("%q is not a valid log formatter", typ)
+	_ = "STUB: not implemented"
+	return *new(zapcore.Encoder), nil
 }

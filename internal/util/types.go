@@ -17,8 +17,6 @@ limitations under the License.
 package util
 
 import (
-	"fmt"
-
 	"k8s.io/apimachinery/pkg/runtime"
 )
 
@@ -40,21 +38,6 @@ type Endpoint struct {
 
 // PopulateTypeMeta adds GVK information to a runtime.Object that may not have it available in the object TypeMeta.
 func PopulateTypeMeta(obj runtime.Object, s *runtime.Scheme) error {
-	gvks, _, err := s.ObjectKinds(obj)
-	if err != nil {
-		return fmt.Errorf("missing apiVersion or kind and cannot assign it; %w", err)
-	}
-
-	for _, gvk := range gvks {
-		if len(gvk.Kind) == 0 {
-			continue
-		}
-		if len(gvk.Version) == 0 || gvk.Version == runtime.APIVersionInternal {
-			continue
-		}
-		obj.GetObjectKind().SetGroupVersionKind(gvk)
-		break
-	}
-
+	_ = "STUB: not implemented"
 	return nil
 }

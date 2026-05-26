@@ -2,8 +2,4 @@
 
 package isolated
 
-import "fmt"
-
-func examplesManifestPath(manifestName string) string {
-	return fmt.Sprintf("../../../examples/%s", manifestName)
-}
+func examplesManifestPath(manifestName string) string { _ = "STUB: not implemented"; return "" }

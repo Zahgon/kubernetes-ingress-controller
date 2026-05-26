@@ -32,14 +32,8 @@ type EntityDiff struct {
 
 // NewEntityDiff creates a diagnostic entity diff.
 func NewEntityDiff(diff string, action string, entity diff.Entity) EntityDiff {
-	return EntityDiff{
-		Generated: GeneratedEntity{
-			Name: entity.Name,
-			Kind: entity.Kind,
-		},
-		Action: action,
-		Diff:   diff,
-	}
+	_ = "STUB: not implemented"
+	return *new(EntityDiff)
 }
 
 // diffMap holds DB mode diff history.
@@ -51,57 +45,27 @@ type diffMap struct {
 	latest    string
 }
 
-func newDiffMap(length int) diffMap {
-	return diffMap{
-		diffs:     map[string]ConfigDiff{},
-		times:     map[string]string{},
-		length:    length,
-		hashQueue: list.New(),
-	}
-}
+func newDiffMap(length int) diffMap { _ = "STUB: not implemented"; return *new(diffMap) }
 
 // Update adds a diff to the diffMap.
 // If the diffMap holds the maximum number of diffs in history, it removes the oldest diff.
-func (d *diffMap) Update(diff ConfigDiff) {
-	if d.hashQueue.Len() == d.length {
-		back := d.hashQueue.Back()
-		if back == nil {
-			return
-		}
-		d.hashQueue.Remove(back)
-		oldest, ok := back.Value.(string)
-		if !ok {
-			return
-		}
-		delete(d.diffs, oldest)
-		delete(d.times, oldest)
-	}
-	d.hashQueue.PushFront(diff.Hash)
-	d.diffs[diff.Hash] = diff
-	d.times[diff.Hash] = diff.Timestamp
-	d.latest = diff.Hash
-}
+func (d *diffMap) Update(diff ConfigDiff) { _ = "STUB: not implemented"; return }
 
 // Latest returns the newest diff hash.
 func (d *diffMap) Latest() string {
-	return d.latest
+	_ = "STUB: not implemented"
+
+	// ByHash returns the diff array matching the given hash.
+	return ""
 }
 
-// ByHash returns the diff array matching the given hash.
 func (d *diffMap) ByHash(hash string) (ConfigDiff, bool) {
-	if diff, ok := d.diffs[hash]; ok {
-		return diff, true
-	}
-	return ConfigDiff{}, false
+	_ = "STUB: not implemented"
+	return *new(ConfigDiff), false
 }
 
 // TimeByHash returns the diff timestamp matching the given hash.
-func (d *diffMap) TimeByHash(hash string) string {
-	if time, ok := d.times[hash]; ok {
-		return time
-	}
-	return "not found"
-}
+func (d *diffMap) TimeByHash(hash string) string { _ = "STUB: not implemented"; return "" }
 
 // DiffIndex maps a hash to its timestamp.
 type DiffIndex struct {
@@ -111,15 +75,7 @@ type DiffIndex struct {
 }
 
 // Available returns a list of cached diff hashes and their associated timestamps.
-func (d *diffMap) Available() []DiffIndex {
-	index := []DiffIndex{}
-	for hash, diff := range d.diffs {
-		index = append(index, DiffIndex{ConfigHash: hash, Timestamp: diff.Timestamp})
-	}
-	return index
-}
+func (d *diffMap) Available() []DiffIndex { _ = "STUB: not implemented"; return nil }
 
 // Len returns the number of cached diffs.
-func (d *diffMap) Len() int {
-	return len(d.diffs)
-}
+func (d *diffMap) Len() int { _ = "STUB: not implemented"; return 0 }

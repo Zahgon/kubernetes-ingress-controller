@@ -10,12 +10,7 @@ import (
 )
 
 // mustWrite writes to a strings.Builder and panics if there's an error.
-func mustWrite(b *strings.Builder, s string) {
-	_, err := b.WriteString(s)
-	if err != nil {
-		panic(fmt.Sprintf("failed to write to string builder: %v", err))
-	}
-}
+func mustWrite(b *strings.Builder, s string) { _ = "STUB: not implemented"; return }
 
 // This program generates markdown documentation for the KIC executable's flags.
 // It skips deprecated and hidden flags.
@@ -78,30 +73,6 @@ func main() {
 // is compatible with native way of printing types in --help output.
 // See https://github.com/spf13/pflag/blob/d5e0c0615acee7028e1e2740a11102313be88de1/flag.go#L568-L610.
 // Panics if the type is unknown - this way it validates whether type is human readable.
-func getTypeForHuman(flag *pflag.Flag) string {
-	switch typ := flag.Value.Type(); typ {
-	case "float64", "float32":
-		return "float"
-	case "int64":
-		return "int"
-	case "uint64":
-		return "uint"
-	case "stringSlice":
-		return "strings"
-	case "intSlice":
-		return "ints"
-	case "uintSlice":
-		return "uints"
-	case "boolSlice":
-		return "bools"
-	case "mapStringBool":
-		return "list of string=bool"
-	case "config.MetricsAccessFilter":
-		return "string"
-	// The below are types that are human readable out-of-the-box, in case of missing one extend the list.
-	case "bool", "string", "int", "uint", "duration", "namespaced-name":
-		return typ
-	default:
-		panic(fmt.Sprintf("unknown type %q", typ))
-	}
-}
+func getTypeForHuman(flag *pflag.Flag) string { _ = "STUB: not implemented"; return "" }
+
+// The below are types that are human readable out-of-the-box, in case of missing one extend the list.

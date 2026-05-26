@@ -20,35 +20,17 @@ package configuration
 
 import (
 	"context"
-	"fmt"
 	"time"
 
 	"github.com/go-logr/logr"
-	corev1 "k8s.io/api/core/v1"
-	discoveryv1 "k8s.io/api/discovery/v1"
-	netv1 "k8s.io/api/networking/v1"
-	apierrors "k8s.io/apimachinery/pkg/api/errors"
 	"k8s.io/apimachinery/pkg/runtime"
-	"k8s.io/apimachinery/pkg/runtime/schema"
-	k8stypes "k8s.io/apimachinery/pkg/types"
 	ctrl "sigs.k8s.io/controller-runtime"
-	"sigs.k8s.io/controller-runtime/pkg/builder"
 	"sigs.k8s.io/controller-runtime/pkg/client"
-	"sigs.k8s.io/controller-runtime/pkg/controller"
-	"sigs.k8s.io/controller-runtime/pkg/handler"
-	"sigs.k8s.io/controller-runtime/pkg/predicate"
 	"sigs.k8s.io/controller-runtime/pkg/reconcile"
-	"sigs.k8s.io/controller-runtime/pkg/source"
 
-	kongv1 "github.com/kong/kubernetes-configuration/v2/api/configuration/v1"
-	kongv1alpha1 "github.com/kong/kubernetes-configuration/v2/api/configuration/v1alpha1"
-	kongv1beta1 "github.com/kong/kubernetes-configuration/v2/api/configuration/v1beta1"
-	incubatorv1alpha1 "github.com/kong/kubernetes-configuration/v2/api/incubator/v1alpha1"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/controllers"
 	ctrlref "github.com/kong/kubernetes-ingress-controller/v3/internal/controllers/reference"
-	ctrlutils "github.com/kong/kubernetes-ingress-controller/v3/internal/controllers/utils"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/dataplane"
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/logging"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/util/kubernetes/object/status"
 )
 
@@ -71,89 +53,42 @@ var _ controllers.Reconciler = &CoreV1ServiceReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *CoreV1ServiceReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("CoreV1Service").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	return blder.For(&corev1.Service{}).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
 
 // SetLogger sets the logger.
 func (r *CoreV1ServiceReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups="",resources=services,verbs=get;list;watch
-//+kubebuilder:rbac:groups="",resources=services/status,verbs=get;update;patch
+	// +kubebuilder:rbac:groups="",resources=services,verbs=get;list;watch
+	// +kubebuilder:rbac:groups="",resources=services/status,verbs=get;update;patch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *CoreV1ServiceReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("CoreV1Service", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(corev1.Service)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			// remove reference record where the Service is the referrer
-			if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-				return ctrl.Result{}, err
-			}
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "Service", "namespace", req.Namespace, "name", req.Name)
-
-		// remove reference record where the Service is the referrer
-		if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-			return ctrl.Result{}, err
-		}
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-	// update reference relationship from the Service to other objects.
-	if err := updateReferredObjects(ctx, r.Client, r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			// reconcile again if the secret does not exist yet
-			return ctrl.Result{
-				Requeue: true,
-			}, nil
-		}
-		return ctrl.Result{}, err
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// remove reference record where the Service is the referrer
+
+// clean the object up if it's being deleted
+
+// remove reference record where the Service is the referrer
+
+// wait until the object is no longer present in the cache
+
+// update the kong Admin API with the changes
+
+// update reference relationship from the Service to other objects.
+
+// reconcile again if the secret does not exist yet
 
 // -----------------------------------------------------------------------------
 // DiscoveryV1 EndpointSlice - Reconciler
@@ -173,68 +108,33 @@ var _ controllers.Reconciler = &DiscoveryV1EndpointSliceReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *DiscoveryV1EndpointSliceReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("DiscoveryV1EndpointSlice").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	return blder.For(&discoveryv1.EndpointSlice{}).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
 
 // SetLogger sets the logger.
 func (r *DiscoveryV1EndpointSliceReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=discovery.k8s.io,resources=endpointslices,verbs=list;watch
+	//+kubebuilder:rbac:groups=discovery.k8s.io,resources=endpointslices,verbs=list;watch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *DiscoveryV1EndpointSliceReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("DiscoveryV1EndpointSlice", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(discoveryv1.EndpointSlice)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "EndpointSlice", "namespace", req.Namespace, "name", req.Name)
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// clean the object up if it's being deleted
+
+// wait until the object is no longer present in the cache
+
+// update the kong Admin API with the changes
 
 // -----------------------------------------------------------------------------
 // NetV1 Ingress - Reconciler
@@ -261,182 +161,61 @@ var _ controllers.Reconciler = &NetV1IngressReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *NetV1IngressReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("NetV1Ingress").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	// if configured, start the status updater controller
-	if r.StatusQueue != nil {
-		blder.WatchesRawSource(
-			source.Channel(
-				r.StatusQueue.Subscribe(schema.GroupVersionKind{
-					Group:   "networking.k8s.io",
-					Version: "v1",
-					Kind:    "Ingress",
-				}),
-				&handler.EnqueueRequestForObject{},
-			),
-		)
-	}
-	if !r.DisableIngressClassLookups {
-		blder.Watches(&netv1.IngressClass{},
-			handler.EnqueueRequestsFromMapFunc(r.listClassless),
-			builder.WithPredicates(
-				predicate.NewPredicateFuncs(ctrlutils.IsDefaultIngressClass),
-			),
-		)
-	}
-	preds := ctrlutils.GeneratePredicateFuncsForIngressClassFilter(r.IngressClassName)
-	return blder.Watches(&netv1.Ingress{},
-		&handler.EnqueueRequestForObject{},
-		builder.WithPredicates(
-			preds,
-		),
-	).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
+
+// if configured, start the status updater controller
 
 // listClassless finds and reconciles all objects without ingress class information
 func (r *NetV1IngressReconciler) listClassless(ctx context.Context, obj client.Object) []reconcile.Request {
-	resourceList := &netv1.IngressList{}
-	if err := r.Client.List(ctx, resourceList); err != nil {
-		r.Log.Error(err, "Failed to list classless ingresses")
-		return nil
-	}
-	var recs []reconcile.Request
-	for i, resource := range resourceList.Items {
-		if ctrlutils.IsIngressClassEmpty(&resourceList.Items[i]) {
-			recs = append(recs, reconcile.Request{
-				NamespacedName: k8stypes.NamespacedName{
-					Namespace: resource.Namespace,
-					Name:      resource.Name,
-				},
-			})
-		}
-	}
-	return recs
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // SetLogger sets the logger.
 func (r *NetV1IngressReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=networking.k8s.io,resources=ingresses,verbs=get;list;watch
-//+kubebuilder:rbac:groups=networking.k8s.io,resources=ingresses/status,verbs=get;update;patch
+	// +kubebuilder:rbac:groups=networking.k8s.io,resources=ingresses,verbs=get;list;watch
+	// +kubebuilder:rbac:groups=networking.k8s.io,resources=ingresses/status,verbs=get;update;patch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *NetV1IngressReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("NetV1Ingress", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(netv1.Ingress)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			// remove reference record where the Ingress is the referrer
-			if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-				return ctrl.Result{}, err
-			}
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "Ingress", "namespace", req.Namespace, "name", req.Name)
-
-		// remove reference record where the Ingress is the referrer
-		if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-			return ctrl.Result{}, err
-		}
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	class := new(netv1.IngressClass)
-	if !r.DisableIngressClassLookups {
-		if err := r.Get(ctx, k8stypes.NamespacedName{Name: r.IngressClassName}, class); err != nil {
-			// we log this without taking action to support legacy configurations that only set ingressClassName or
-			// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
-			// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
-			// if none exists.
-			log.V(logging.DebugLevel).Info("Could not retrieve IngressClass", "ingressclass", r.IngressClassName)
-		}
-	}
-	// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
-	if !ctrlutils.MatchesIngressClass(obj, r.IngressClassName, ctrlutils.IsDefaultIngressClass(class)) {
-		log.V(logging.DebugLevel).Info("Object missing ingress class, ensuring it's removed from configuration",
-			"namespace", req.Namespace, "name", req.Name, "class", r.IngressClassName)
-		return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-	} else {
-		log.V(logging.DebugLevel).Info("Object has matching ingress class", "namespace", req.Namespace, "name", req.Name,
-			"class", r.IngressClassName)
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-	// update reference relationship from the Ingress to other objects.
-	if err := updateReferredObjects(ctx, r.Client, r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			// reconcile again if the secret does not exist yet
-			return ctrl.Result{
-				Requeue: true,
-			}, nil
-		}
-		return ctrl.Result{}, err
-	}
-	// if status updates are enabled report the status for the object
-	if r.DataplaneClient.AreKubernetesObjectReportsEnabled() {
-		log.V(logging.DebugLevel).Info("Determining whether data-plane configuration has succeeded", "namespace", req.Namespace, "name", req.Name)
-
-		if !r.DataplaneClient.KubernetesObjectIsConfigured(obj) {
-			log.V(logging.DebugLevel).Info("Resource not yet configured in the data-plane", "namespace", req.Namespace, "name", req.Name)
-			return ctrl.Result{Requeue: true}, nil // requeue until the object has been properly configured
-		}
-
-		log.V(logging.DebugLevel).Info("Determining gateway addresses for object status updates", "namespace", req.Namespace, "name", req.Name)
-		addrs, err := r.DataplaneAddressFinder.GetLoadBalancerAddresses(ctx)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-
-		log.V(logging.DebugLevel).Info("Found addresses for data-plane updating object status", "namespace", req.Namespace, "name", req.Name)
-		updateNeeded, err := ctrlutils.UpdateLoadBalancerIngress(obj, addrs)
-		if err != nil {
-			return ctrl.Result{}, fmt.Errorf("failed to update load balancer address: %w", err)
-		}
-		if updateNeeded {
-			return ctrl.Result{}, r.Status().Update(ctx, obj)
-		}
-		log.V(logging.DebugLevel).Info("Status update not needed", "namespace", req.Namespace, "name", req.Name)
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// remove reference record where the Ingress is the referrer
+
+// clean the object up if it's being deleted
+
+// remove reference record where the Ingress is the referrer
+
+// wait until the object is no longer present in the cache
+
+// we log this without taking action to support legacy configurations that only set ingressClassName or
+// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
+// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
+// if none exists.
+
+// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
+
+// update the kong Admin API with the changes
+
+// update reference relationship from the Ingress to other objects.
+
+// reconcile again if the secret does not exist yet
+
+// if status updates are enabled report the status for the object
+
+// requeue until the object has been properly configured
 
 // -----------------------------------------------------------------------------
 // NetV1 IngressClass - Reconciler
@@ -456,68 +235,33 @@ var _ controllers.Reconciler = &NetV1IngressClassReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *NetV1IngressClassReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("NetV1IngressClass").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	return blder.For(&netv1.IngressClass{}).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
 
 // SetLogger sets the logger.
 func (r *NetV1IngressClassReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=networking.k8s.io,resources=ingressclasses,verbs=get;list;watch
+	// +kubebuilder:rbac:groups=networking.k8s.io,resources=ingressclasses,verbs=get;list;watch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *NetV1IngressClassReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("NetV1IngressClass", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(netv1.IngressClass)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "IngressClass", "namespace", req.Namespace, "name", req.Name)
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// clean the object up if it's being deleted
+
+// wait until the object is no longer present in the cache
+
+// update the kong Admin API with the changes
 
 // -----------------------------------------------------------------------------
 // KongV1 KongIngress - Reconciler
@@ -537,69 +281,34 @@ var _ controllers.Reconciler = &KongV1KongIngressReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *KongV1KongIngressReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("KongV1KongIngress").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	return blder.For(&kongv1.KongIngress{}).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
 
 // SetLogger sets the logger.
 func (r *KongV1KongIngressReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongingresses,verbs=get;list;watch
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongingresses/status,verbs=get;update;patch
+	// +kubebuilder:rbac:groups=configuration.konghq.com,resources=kongingresses,verbs=get;list;watch
+	// +kubebuilder:rbac:groups=configuration.konghq.com,resources=kongingresses/status,verbs=get;update;patch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *KongV1KongIngressReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("KongV1KongIngress", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(kongv1.KongIngress)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "KongIngress", "namespace", req.Namespace, "name", req.Name)
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// clean the object up if it's being deleted
+
+// wait until the object is no longer present in the cache
+
+// update the kong Admin API with the changes
 
 // -----------------------------------------------------------------------------
 // KongV1 KongPlugin - Reconciler
@@ -620,89 +329,42 @@ var _ controllers.Reconciler = &KongV1KongPluginReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *KongV1KongPluginReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("KongV1KongPlugin").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	return blder.For(&kongv1.KongPlugin{}).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
 
 // SetLogger sets the logger.
 func (r *KongV1KongPluginReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongplugins,verbs=get;list;watch
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongplugins/status,verbs=get;update;patch
+	// +kubebuilder:rbac:groups=configuration.konghq.com,resources=kongplugins,verbs=get;list;watch
+	// +kubebuilder:rbac:groups=configuration.konghq.com,resources=kongplugins/status,verbs=get;update;patch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *KongV1KongPluginReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("KongV1KongPlugin", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(kongv1.KongPlugin)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			// remove reference record where the KongPlugin is the referrer
-			if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-				return ctrl.Result{}, err
-			}
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "KongPlugin", "namespace", req.Namespace, "name", req.Name)
-
-		// remove reference record where the KongPlugin is the referrer
-		if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-			return ctrl.Result{}, err
-		}
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-	// update reference relationship from the KongPlugin to other objects.
-	if err := updateReferredObjects(ctx, r.Client, r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			// reconcile again if the secret does not exist yet
-			return ctrl.Result{
-				Requeue: true,
-			}, nil
-		}
-		return ctrl.Result{}, err
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// remove reference record where the KongPlugin is the referrer
+
+// clean the object up if it's being deleted
+
+// remove reference record where the KongPlugin is the referrer
+
+// wait until the object is no longer present in the cache
+
+// update the kong Admin API with the changes
+
+// update reference relationship from the KongPlugin to other objects.
+
+// reconcile again if the secret does not exist yet
 
 // -----------------------------------------------------------------------------
 // KongV1 KongClusterPlugin - Reconciler
@@ -726,144 +388,55 @@ var _ controllers.Reconciler = &KongV1KongClusterPluginReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *KongV1KongClusterPluginReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("KongV1KongClusterPlugin").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	if !r.DisableIngressClassLookups {
-		blder.Watches(&netv1.IngressClass{},
-			handler.EnqueueRequestsFromMapFunc(r.listClassless),
-			builder.WithPredicates(
-				predicate.NewPredicateFuncs(ctrlutils.IsDefaultIngressClass),
-			),
-		)
-	}
-	preds := ctrlutils.GeneratePredicateFuncsForIngressClassFilter(r.IngressClassName)
-	return blder.Watches(&kongv1.KongClusterPlugin{},
-		&handler.EnqueueRequestForObject{},
-		builder.WithPredicates(
-			preds,
-		),
-	).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
 
 // listClassless finds and reconciles all objects without ingress class information
 func (r *KongV1KongClusterPluginReconciler) listClassless(ctx context.Context, obj client.Object) []reconcile.Request {
-	resourceList := &kongv1.KongClusterPluginList{}
-	if err := r.Client.List(ctx, resourceList); err != nil {
-		r.Log.Error(err, "Failed to list classless kongclusterplugins")
-		return nil
-	}
-	var recs []reconcile.Request
-	for i, resource := range resourceList.Items {
-		if ctrlutils.IsIngressClassEmpty(&resourceList.Items[i]) {
-			recs = append(recs, reconcile.Request{
-				NamespacedName: k8stypes.NamespacedName{
-					Namespace: resource.Namespace,
-					Name:      resource.Name,
-				},
-			})
-		}
-	}
-	return recs
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // SetLogger sets the logger.
 func (r *KongV1KongClusterPluginReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongclusterplugins,verbs=get;list;watch
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongclusterplugins/status,verbs=get;update;patch
+	//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongclusterplugins,verbs=get;list;watch
+	//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongclusterplugins/status,verbs=get;update;patch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *KongV1KongClusterPluginReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("KongV1KongClusterPlugin", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(kongv1.KongClusterPlugin)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			// remove reference record where the KongClusterPlugin is the referrer
-			if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-				return ctrl.Result{}, err
-			}
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "KongClusterPlugin", "namespace", req.Namespace, "name", req.Name)
-
-		// remove reference record where the KongClusterPlugin is the referrer
-		if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-			return ctrl.Result{}, err
-		}
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	class := new(netv1.IngressClass)
-	if !r.DisableIngressClassLookups {
-		if err := r.Get(ctx, k8stypes.NamespacedName{Name: r.IngressClassName}, class); err != nil {
-			// we log this without taking action to support legacy configurations that only set ingressClassName or
-			// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
-			// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
-			// if none exists.
-			log.V(logging.DebugLevel).Info("Could not retrieve IngressClass", "ingressclass", r.IngressClassName)
-		}
-	}
-	// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
-	if !ctrlutils.MatchesIngressClass(obj, r.IngressClassName, ctrlutils.IsDefaultIngressClass(class)) {
-		log.V(logging.DebugLevel).Info("Object missing ingress class, ensuring it's removed from configuration",
-			"namespace", req.Namespace, "name", req.Name, "class", r.IngressClassName)
-		return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-	} else {
-		log.V(logging.DebugLevel).Info("Object has matching ingress class", "namespace", req.Namespace, "name", req.Name,
-			"class", r.IngressClassName)
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-	// update reference relationship from the KongClusterPlugin to other objects.
-	if err := updateReferredObjects(ctx, r.Client, r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			// reconcile again if the secret does not exist yet
-			return ctrl.Result{
-				Requeue: true,
-			}, nil
-		}
-		return ctrl.Result{}, err
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// remove reference record where the KongClusterPlugin is the referrer
+
+// clean the object up if it's being deleted
+
+// remove reference record where the KongClusterPlugin is the referrer
+
+// wait until the object is no longer present in the cache
+
+// we log this without taking action to support legacy configurations that only set ingressClassName or
+// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
+// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
+// if none exists.
+
+// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
+
+// update the kong Admin API with the changes
+
+// update reference relationship from the KongClusterPlugin to other objects.
+
+// reconcile again if the secret does not exist yet
 
 // -----------------------------------------------------------------------------
 // KongV1 KongConsumer - Reconciler
@@ -888,175 +461,59 @@ var _ controllers.Reconciler = &KongV1KongConsumerReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *KongV1KongConsumerReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("KongV1KongConsumer").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	// if configured, start the status updater controller
-	if r.StatusQueue != nil {
-		blder.WatchesRawSource(
-			source.Channel(
-				r.StatusQueue.Subscribe(schema.GroupVersionKind{
-					Group:   "configuration.konghq.com",
-					Version: "v1",
-					Kind:    "KongConsumer",
-				}),
-				&handler.EnqueueRequestForObject{},
-			),
-		)
-	}
-	cpRefPredicate := ctrlutils.GenerateCPReferenceMatchesPredicate[*kongv1.KongConsumer]()
-	if !r.DisableIngressClassLookups {
-		blder.Watches(&netv1.IngressClass{},
-			handler.EnqueueRequestsFromMapFunc(r.listClassless),
-			builder.WithPredicates(
-				predicate.NewPredicateFuncs(ctrlutils.IsDefaultIngressClass),
-				cpRefPredicate,
-			),
-		)
-	}
-	preds := ctrlutils.GeneratePredicateFuncsForIngressClassFilter(r.IngressClassName)
-	return blder.Watches(&kongv1.KongConsumer{},
-		&handler.EnqueueRequestForObject{},
-		builder.WithPredicates(
-			preds,
-			cpRefPredicate,
-		),
-	).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
+
+// if configured, start the status updater controller
 
 // listClassless finds and reconciles all objects without ingress class information
 func (r *KongV1KongConsumerReconciler) listClassless(ctx context.Context, obj client.Object) []reconcile.Request {
-	resourceList := &kongv1.KongConsumerList{}
-	if err := r.Client.List(ctx, resourceList); err != nil {
-		r.Log.Error(err, "Failed to list classless kongconsumers")
-		return nil
-	}
-	var recs []reconcile.Request
-	for i, resource := range resourceList.Items {
-		if ctrlutils.IsIngressClassEmpty(&resourceList.Items[i]) {
-			recs = append(recs, reconcile.Request{
-				NamespacedName: k8stypes.NamespacedName{
-					Namespace: resource.Namespace,
-					Name:      resource.Name,
-				},
-			})
-		}
-	}
-	return recs
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // SetLogger sets the logger.
 func (r *KongV1KongConsumerReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongconsumers,verbs=get;list;watch
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongconsumers/status,verbs=get;update;patch
+	// +kubebuilder:rbac:groups=configuration.konghq.com,resources=kongconsumers,verbs=get;list;watch
+	// +kubebuilder:rbac:groups=configuration.konghq.com,resources=kongconsumers/status,verbs=get;update;patch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *KongV1KongConsumerReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("KongV1KongConsumer", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(kongv1.KongConsumer)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			// remove reference record where the KongConsumer is the referrer
-			if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-				return ctrl.Result{}, err
-			}
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "KongConsumer", "namespace", req.Namespace, "name", req.Name)
-
-		// remove reference record where the KongConsumer is the referrer
-		if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-			return ctrl.Result{}, err
-		}
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	class := new(netv1.IngressClass)
-	if !r.DisableIngressClassLookups {
-		if err := r.Get(ctx, k8stypes.NamespacedName{Name: r.IngressClassName}, class); err != nil {
-			// we log this without taking action to support legacy configurations that only set ingressClassName or
-			// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
-			// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
-			// if none exists.
-			log.V(logging.DebugLevel).Info("Could not retrieve IngressClass", "ingressclass", r.IngressClassName)
-		}
-	}
-	// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
-	if !ctrlutils.MatchesIngressClass(obj, r.IngressClassName, ctrlutils.IsDefaultIngressClass(class)) {
-		log.V(logging.DebugLevel).Info("Object missing ingress class, ensuring it's removed from configuration",
-			"namespace", req.Namespace, "name", req.Name, "class", r.IngressClassName)
-		return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-	} else {
-		log.V(logging.DebugLevel).Info("Object has matching ingress class", "namespace", req.Namespace, "name", req.Name,
-			"class", r.IngressClassName)
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-	// if status updates are enabled report the status for the object
-	if r.DataplaneClient.AreKubernetesObjectReportsEnabled() {
-		configurationStatus := r.DataplaneClient.KubernetesObjectConfigurationStatus(obj)
-		log.V(logging.DebugLevel).Info("Updating programmed condition status", "namespace", req.Namespace, "name", req.Name, "configuration_status", configurationStatus)
-		conditions, updateNeeded := ctrlutils.EnsureProgrammedCondition(
-			configurationStatus,
-			obj.Generation,
-			obj.Status.Conditions,
-		)
-		obj.Status.Conditions = conditions
-		if updateNeeded {
-			return ctrl.Result{}, r.Status().Update(ctx, obj)
-		}
-		log.V(logging.DebugLevel).Info("Status update not needed", "namespace", req.Namespace, "name", req.Name)
-	}
-	// update reference relationship from the KongConsumer to other objects.
-	if err := updateReferredObjects(ctx, r.Client, r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			// reconcile again if the secret does not exist yet
-			return ctrl.Result{
-				Requeue: true,
-			}, nil
-		}
-		return ctrl.Result{}, err
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// remove reference record where the KongConsumer is the referrer
+
+// clean the object up if it's being deleted
+
+// remove reference record where the KongConsumer is the referrer
+
+// wait until the object is no longer present in the cache
+
+// we log this without taking action to support legacy configurations that only set ingressClassName or
+// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
+// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
+// if none exists.
+
+// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
+
+// update the kong Admin API with the changes
+
+// if status updates are enabled report the status for the object
+
+// update reference relationship from the KongConsumer to other objects.
+
+// reconcile again if the secret does not exist yet
 
 // -----------------------------------------------------------------------------
 // KongV1Beta1 KongConsumerGroup - Reconciler
@@ -1081,175 +538,59 @@ var _ controllers.Reconciler = &KongV1Beta1KongConsumerGroupReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *KongV1Beta1KongConsumerGroupReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("KongV1Beta1KongConsumerGroup").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	// if configured, start the status updater controller
-	if r.StatusQueue != nil {
-		blder.WatchesRawSource(
-			source.Channel(
-				r.StatusQueue.Subscribe(schema.GroupVersionKind{
-					Group:   "configuration.konghq.com",
-					Version: "v1beta1",
-					Kind:    "KongConsumerGroup",
-				}),
-				&handler.EnqueueRequestForObject{},
-			),
-		)
-	}
-	cpRefPredicate := ctrlutils.GenerateCPReferenceMatchesPredicate[*kongv1beta1.KongConsumerGroup]()
-	if !r.DisableIngressClassLookups {
-		blder.Watches(&netv1.IngressClass{},
-			handler.EnqueueRequestsFromMapFunc(r.listClassless),
-			builder.WithPredicates(
-				predicate.NewPredicateFuncs(ctrlutils.IsDefaultIngressClass),
-				cpRefPredicate,
-			),
-		)
-	}
-	preds := ctrlutils.GeneratePredicateFuncsForIngressClassFilter(r.IngressClassName)
-	return blder.Watches(&kongv1beta1.KongConsumerGroup{},
-		&handler.EnqueueRequestForObject{},
-		builder.WithPredicates(
-			preds,
-			cpRefPredicate,
-		),
-	).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
+
+// if configured, start the status updater controller
 
 // listClassless finds and reconciles all objects without ingress class information
 func (r *KongV1Beta1KongConsumerGroupReconciler) listClassless(ctx context.Context, obj client.Object) []reconcile.Request {
-	resourceList := &kongv1beta1.KongConsumerGroupList{}
-	if err := r.Client.List(ctx, resourceList); err != nil {
-		r.Log.Error(err, "Failed to list classless kongconsumergroups")
-		return nil
-	}
-	var recs []reconcile.Request
-	for i, resource := range resourceList.Items {
-		if ctrlutils.IsIngressClassEmpty(&resourceList.Items[i]) {
-			recs = append(recs, reconcile.Request{
-				NamespacedName: k8stypes.NamespacedName{
-					Namespace: resource.Namespace,
-					Name:      resource.Name,
-				},
-			})
-		}
-	}
-	return recs
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // SetLogger sets the logger.
 func (r *KongV1Beta1KongConsumerGroupReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongconsumergroups,verbs=get;list;watch
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongconsumergroups/status,verbs=get;update;patch
+	//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongconsumergroups,verbs=get;list;watch
+	//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongconsumergroups/status,verbs=get;update;patch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *KongV1Beta1KongConsumerGroupReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("KongV1Beta1KongConsumerGroup", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(kongv1beta1.KongConsumerGroup)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			// remove reference record where the KongConsumerGroup is the referrer
-			if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-				return ctrl.Result{}, err
-			}
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "KongConsumerGroup", "namespace", req.Namespace, "name", req.Name)
-
-		// remove reference record where the KongConsumerGroup is the referrer
-		if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-			return ctrl.Result{}, err
-		}
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	class := new(netv1.IngressClass)
-	if !r.DisableIngressClassLookups {
-		if err := r.Get(ctx, k8stypes.NamespacedName{Name: r.IngressClassName}, class); err != nil {
-			// we log this without taking action to support legacy configurations that only set ingressClassName or
-			// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
-			// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
-			// if none exists.
-			log.V(logging.DebugLevel).Info("Could not retrieve IngressClass", "ingressclass", r.IngressClassName)
-		}
-	}
-	// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
-	if !ctrlutils.MatchesIngressClass(obj, r.IngressClassName, ctrlutils.IsDefaultIngressClass(class)) {
-		log.V(logging.DebugLevel).Info("Object missing ingress class, ensuring it's removed from configuration",
-			"namespace", req.Namespace, "name", req.Name, "class", r.IngressClassName)
-		return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-	} else {
-		log.V(logging.DebugLevel).Info("Object has matching ingress class", "namespace", req.Namespace, "name", req.Name,
-			"class", r.IngressClassName)
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-	// if status updates are enabled report the status for the object
-	if r.DataplaneClient.AreKubernetesObjectReportsEnabled() {
-		configurationStatus := r.DataplaneClient.KubernetesObjectConfigurationStatus(obj)
-		log.V(logging.DebugLevel).Info("Updating programmed condition status", "namespace", req.Namespace, "name", req.Name, "configuration_status", configurationStatus)
-		conditions, updateNeeded := ctrlutils.EnsureProgrammedCondition(
-			configurationStatus,
-			obj.Generation,
-			obj.Status.Conditions,
-		)
-		obj.Status.Conditions = conditions
-		if updateNeeded {
-			return ctrl.Result{}, r.Status().Update(ctx, obj)
-		}
-		log.V(logging.DebugLevel).Info("Status update not needed", "namespace", req.Namespace, "name", req.Name)
-	}
-	// update reference relationship from the KongConsumerGroup to other objects.
-	if err := updateReferredObjects(ctx, r.Client, r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			// reconcile again if the secret does not exist yet
-			return ctrl.Result{
-				Requeue: true,
-			}, nil
-		}
-		return ctrl.Result{}, err
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// remove reference record where the KongConsumerGroup is the referrer
+
+// clean the object up if it's being deleted
+
+// remove reference record where the KongConsumerGroup is the referrer
+
+// wait until the object is no longer present in the cache
+
+// we log this without taking action to support legacy configurations that only set ingressClassName or
+// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
+// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
+// if none exists.
+
+// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
+
+// update the kong Admin API with the changes
+
+// if status updates are enabled report the status for the object
+
+// update reference relationship from the KongConsumerGroup to other objects.
+
+// reconcile again if the secret does not exist yet
 
 // -----------------------------------------------------------------------------
 // KongV1Beta1 TCPIngress - Reconciler
@@ -1276,182 +617,61 @@ var _ controllers.Reconciler = &KongV1Beta1TCPIngressReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *KongV1Beta1TCPIngressReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("KongV1Beta1TCPIngress").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	// if configured, start the status updater controller
-	if r.StatusQueue != nil {
-		blder.WatchesRawSource(
-			source.Channel(
-				r.StatusQueue.Subscribe(schema.GroupVersionKind{
-					Group:   "configuration.konghq.com",
-					Version: "v1beta1",
-					Kind:    "TCPIngress",
-				}),
-				&handler.EnqueueRequestForObject{},
-			),
-		)
-	}
-	if !r.DisableIngressClassLookups {
-		blder.Watches(&netv1.IngressClass{},
-			handler.EnqueueRequestsFromMapFunc(r.listClassless),
-			builder.WithPredicates(
-				predicate.NewPredicateFuncs(ctrlutils.IsDefaultIngressClass),
-			),
-		)
-	}
-	preds := ctrlutils.GeneratePredicateFuncsForIngressClassFilter(r.IngressClassName)
-	return blder.Watches(&kongv1beta1.TCPIngress{},
-		&handler.EnqueueRequestForObject{},
-		builder.WithPredicates(
-			preds,
-		),
-	).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
+
+// if configured, start the status updater controller
 
 // listClassless finds and reconciles all objects without ingress class information
 func (r *KongV1Beta1TCPIngressReconciler) listClassless(ctx context.Context, obj client.Object) []reconcile.Request {
-	resourceList := &kongv1beta1.TCPIngressList{}
-	if err := r.Client.List(ctx, resourceList); err != nil {
-		r.Log.Error(err, "Failed to list classless tcpingresses")
-		return nil
-	}
-	var recs []reconcile.Request
-	for i, resource := range resourceList.Items {
-		if ctrlutils.IsIngressClassEmpty(&resourceList.Items[i]) {
-			recs = append(recs, reconcile.Request{
-				NamespacedName: k8stypes.NamespacedName{
-					Namespace: resource.Namespace,
-					Name:      resource.Name,
-				},
-			})
-		}
-	}
-	return recs
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // SetLogger sets the logger.
 func (r *KongV1Beta1TCPIngressReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=tcpingresses,verbs=get;list;watch
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=tcpingresses/status,verbs=get;update;patch
+	//+kubebuilder:rbac:groups=configuration.konghq.com,resources=tcpingresses,verbs=get;list;watch
+	//+kubebuilder:rbac:groups=configuration.konghq.com,resources=tcpingresses/status,verbs=get;update;patch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *KongV1Beta1TCPIngressReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("KongV1Beta1TCPIngress", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(kongv1beta1.TCPIngress)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			// remove reference record where the TCPIngress is the referrer
-			if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-				return ctrl.Result{}, err
-			}
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "TCPIngress", "namespace", req.Namespace, "name", req.Name)
-
-		// remove reference record where the TCPIngress is the referrer
-		if err := ctrlref.DeleteReferencesByReferrer(r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-			return ctrl.Result{}, err
-		}
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	class := new(netv1.IngressClass)
-	if !r.DisableIngressClassLookups {
-		if err := r.Get(ctx, k8stypes.NamespacedName{Name: r.IngressClassName}, class); err != nil {
-			// we log this without taking action to support legacy configurations that only set ingressClassName or
-			// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
-			// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
-			// if none exists.
-			log.V(logging.DebugLevel).Info("Could not retrieve IngressClass", "ingressclass", r.IngressClassName)
-		}
-	}
-	// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
-	if !ctrlutils.MatchesIngressClass(obj, r.IngressClassName, ctrlutils.IsDefaultIngressClass(class)) {
-		log.V(logging.DebugLevel).Info("Object missing ingress class, ensuring it's removed from configuration",
-			"namespace", req.Namespace, "name", req.Name, "class", r.IngressClassName)
-		return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-	} else {
-		log.V(logging.DebugLevel).Info("Object has matching ingress class", "namespace", req.Namespace, "name", req.Name,
-			"class", r.IngressClassName)
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-	// update reference relationship from the TCPIngress to other objects.
-	if err := updateReferredObjects(ctx, r.Client, r.ReferenceIndexers, r.DataplaneClient, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			// reconcile again if the secret does not exist yet
-			return ctrl.Result{
-				Requeue: true,
-			}, nil
-		}
-		return ctrl.Result{}, err
-	}
-	// if status updates are enabled report the status for the object
-	if r.DataplaneClient.AreKubernetesObjectReportsEnabled() {
-		log.V(logging.DebugLevel).Info("Determining whether data-plane configuration has succeeded", "namespace", req.Namespace, "name", req.Name)
-
-		if !r.DataplaneClient.KubernetesObjectIsConfigured(obj) {
-			log.V(logging.DebugLevel).Info("Resource not yet configured in the data-plane", "namespace", req.Namespace, "name", req.Name)
-			return ctrl.Result{Requeue: true}, nil // requeue until the object has been properly configured
-		}
-
-		log.V(logging.DebugLevel).Info("Determining gateway addresses for object status updates", "namespace", req.Namespace, "name", req.Name)
-		addrs, err := r.DataplaneAddressFinder.GetLoadBalancerAddresses(ctx)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-
-		log.V(logging.DebugLevel).Info("Found addresses for data-plane updating object status", "namespace", req.Namespace, "name", req.Name)
-		updateNeeded, err := ctrlutils.UpdateLoadBalancerIngress(obj, addrs)
-		if err != nil {
-			return ctrl.Result{}, fmt.Errorf("failed to update load balancer address: %w", err)
-		}
-		if updateNeeded {
-			return ctrl.Result{}, r.Status().Update(ctx, obj)
-		}
-		log.V(logging.DebugLevel).Info("Status update not needed", "namespace", req.Namespace, "name", req.Name)
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// remove reference record where the TCPIngress is the referrer
+
+// clean the object up if it's being deleted
+
+// remove reference record where the TCPIngress is the referrer
+
+// wait until the object is no longer present in the cache
+
+// we log this without taking action to support legacy configurations that only set ingressClassName or
+// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
+// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
+// if none exists.
+
+// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
+
+// update the kong Admin API with the changes
+
+// update reference relationship from the TCPIngress to other objects.
+
+// reconcile again if the secret does not exist yet
+
+// if status updates are enabled report the status for the object
+
+// requeue until the object has been properly configured
 
 // -----------------------------------------------------------------------------
 // KongV1Beta1 UDPIngress - Reconciler
@@ -1477,162 +697,53 @@ var _ controllers.Reconciler = &KongV1Beta1UDPIngressReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *KongV1Beta1UDPIngressReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("KongV1Beta1UDPIngress").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	// if configured, start the status updater controller
-	if r.StatusQueue != nil {
-		blder.WatchesRawSource(
-			source.Channel(
-				r.StatusQueue.Subscribe(schema.GroupVersionKind{
-					Group:   "configuration.konghq.com",
-					Version: "v1beta1",
-					Kind:    "UDPIngress",
-				}),
-				&handler.EnqueueRequestForObject{},
-			),
-		)
-	}
-	if !r.DisableIngressClassLookups {
-		blder.Watches(&netv1.IngressClass{},
-			handler.EnqueueRequestsFromMapFunc(r.listClassless),
-			builder.WithPredicates(
-				predicate.NewPredicateFuncs(ctrlutils.IsDefaultIngressClass),
-			),
-		)
-	}
-	preds := ctrlutils.GeneratePredicateFuncsForIngressClassFilter(r.IngressClassName)
-	return blder.Watches(&kongv1beta1.UDPIngress{},
-		&handler.EnqueueRequestForObject{},
-		builder.WithPredicates(
-			preds,
-		),
-	).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
+
+// if configured, start the status updater controller
 
 // listClassless finds and reconciles all objects without ingress class information
 func (r *KongV1Beta1UDPIngressReconciler) listClassless(ctx context.Context, obj client.Object) []reconcile.Request {
-	resourceList := &kongv1beta1.UDPIngressList{}
-	if err := r.Client.List(ctx, resourceList); err != nil {
-		r.Log.Error(err, "Failed to list classless udpingresses")
-		return nil
-	}
-	var recs []reconcile.Request
-	for i, resource := range resourceList.Items {
-		if ctrlutils.IsIngressClassEmpty(&resourceList.Items[i]) {
-			recs = append(recs, reconcile.Request{
-				NamespacedName: k8stypes.NamespacedName{
-					Namespace: resource.Namespace,
-					Name:      resource.Name,
-				},
-			})
-		}
-	}
-	return recs
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // SetLogger sets the logger.
 func (r *KongV1Beta1UDPIngressReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=udpingresses,verbs=get;list;watch
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=udpingresses/status,verbs=get;update;patch
+	//+kubebuilder:rbac:groups=configuration.konghq.com,resources=udpingresses,verbs=get;list;watch
+	//+kubebuilder:rbac:groups=configuration.konghq.com,resources=udpingresses/status,verbs=get;update;patch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *KongV1Beta1UDPIngressReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("KongV1Beta1UDPIngress", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(kongv1beta1.UDPIngress)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "UDPIngress", "namespace", req.Namespace, "name", req.Name)
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	class := new(netv1.IngressClass)
-	if !r.DisableIngressClassLookups {
-		if err := r.Get(ctx, k8stypes.NamespacedName{Name: r.IngressClassName}, class); err != nil {
-			// we log this without taking action to support legacy configurations that only set ingressClassName or
-			// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
-			// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
-			// if none exists.
-			log.V(logging.DebugLevel).Info("Could not retrieve IngressClass", "ingressclass", r.IngressClassName)
-		}
-	}
-	// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
-	if !ctrlutils.MatchesIngressClass(obj, r.IngressClassName, ctrlutils.IsDefaultIngressClass(class)) {
-		log.V(logging.DebugLevel).Info("Object missing ingress class, ensuring it's removed from configuration",
-			"namespace", req.Namespace, "name", req.Name, "class", r.IngressClassName)
-		return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-	} else {
-		log.V(logging.DebugLevel).Info("Object has matching ingress class", "namespace", req.Namespace, "name", req.Name,
-			"class", r.IngressClassName)
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-	// if status updates are enabled report the status for the object
-	if r.DataplaneClient.AreKubernetesObjectReportsEnabled() {
-		log.V(logging.DebugLevel).Info("Determining whether data-plane configuration has succeeded", "namespace", req.Namespace, "name", req.Name)
-
-		if !r.DataplaneClient.KubernetesObjectIsConfigured(obj) {
-			log.V(logging.DebugLevel).Info("Resource not yet configured in the data-plane", "namespace", req.Namespace, "name", req.Name)
-			return ctrl.Result{Requeue: true}, nil // requeue until the object has been properly configured
-		}
-
-		log.V(logging.DebugLevel).Info("Determining gateway addresses for object status updates", "namespace", req.Namespace, "name", req.Name)
-		addrs, err := r.DataplaneAddressFinder.GetLoadBalancerAddresses(ctx)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-
-		log.V(logging.DebugLevel).Info("Found addresses for data-plane updating object status", "namespace", req.Namespace, "name", req.Name)
-		updateNeeded, err := ctrlutils.UpdateLoadBalancerIngress(obj, addrs)
-		if err != nil {
-			return ctrl.Result{}, fmt.Errorf("failed to update load balancer address: %w", err)
-		}
-		if updateNeeded {
-			return ctrl.Result{}, r.Status().Update(ctx, obj)
-		}
-		log.V(logging.DebugLevel).Info("Status update not needed", "namespace", req.Namespace, "name", req.Name)
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// clean the object up if it's being deleted
+
+// wait until the object is no longer present in the cache
+
+// we log this without taking action to support legacy configurations that only set ingressClassName or
+// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
+// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
+// if none exists.
+
+// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
+
+// update the kong Admin API with the changes
+
+// if status updates are enabled report the status for the object
+
+// requeue until the object has been properly configured
 
 // -----------------------------------------------------------------------------
 // KongV1Alpha1 IngressClassParameters - Reconciler
@@ -1652,68 +763,33 @@ var _ controllers.Reconciler = &KongV1Alpha1IngressClassParametersReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *KongV1Alpha1IngressClassParametersReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("KongV1Alpha1IngressClassParameters").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	return blder.For(&kongv1alpha1.IngressClassParameters{}).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
 
 // SetLogger sets the logger.
 func (r *KongV1Alpha1IngressClassParametersReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=ingressclassparameterses,verbs=get;list;watch
+	//+kubebuilder:rbac:groups=configuration.konghq.com,resources=ingressclassparameterses,verbs=get;list;watch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *KongV1Alpha1IngressClassParametersReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("KongV1Alpha1IngressClassParameters", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(kongv1alpha1.IngressClassParameters)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "IngressClassParameters", "namespace", req.Namespace, "name", req.Name)
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// clean the object up if it's being deleted
+
+// wait until the object is no longer present in the cache
+
+// update the kong Admin API with the changes
 
 // -----------------------------------------------------------------------------
 // IncubatorV1Alpha1 KongServiceFacade - Reconciler
@@ -1737,153 +813,51 @@ var _ controllers.Reconciler = &IncubatorV1Alpha1KongServiceFacadeReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *IncubatorV1Alpha1KongServiceFacadeReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("IncubatorV1Alpha1KongServiceFacade").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	// if configured, start the status updater controller
-	if r.StatusQueue != nil {
-		blder.WatchesRawSource(
-			source.Channel(
-				r.StatusQueue.Subscribe(schema.GroupVersionKind{
-					Group:   "incubator.ingress-controller.konghq.com",
-					Version: "v1alpha1",
-					Kind:    "KongServiceFacade",
-				}),
-				&handler.EnqueueRequestForObject{},
-			),
-		)
-	}
-	if !r.DisableIngressClassLookups {
-		blder.Watches(&netv1.IngressClass{},
-			handler.EnqueueRequestsFromMapFunc(r.listClassless),
-			builder.WithPredicates(
-				predicate.NewPredicateFuncs(ctrlutils.IsDefaultIngressClass),
-			),
-		)
-	}
-	preds := ctrlutils.GeneratePredicateFuncsForIngressClassFilter(r.IngressClassName)
-	return blder.Watches(&incubatorv1alpha1.KongServiceFacade{},
-		&handler.EnqueueRequestForObject{},
-		builder.WithPredicates(
-			preds,
-		),
-	).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
+
+// if configured, start the status updater controller
 
 // listClassless finds and reconciles all objects without ingress class information
 func (r *IncubatorV1Alpha1KongServiceFacadeReconciler) listClassless(ctx context.Context, obj client.Object) []reconcile.Request {
-	resourceList := &incubatorv1alpha1.KongServiceFacadeList{}
-	if err := r.Client.List(ctx, resourceList); err != nil {
-		r.Log.Error(err, "Failed to list classless kongservicefacades")
-		return nil
-	}
-	var recs []reconcile.Request
-	for i, resource := range resourceList.Items {
-		if ctrlutils.IsIngressClassEmpty(&resourceList.Items[i]) {
-			recs = append(recs, reconcile.Request{
-				NamespacedName: k8stypes.NamespacedName{
-					Namespace: resource.Namespace,
-					Name:      resource.Name,
-				},
-			})
-		}
-	}
-	return recs
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // SetLogger sets the logger.
 func (r *IncubatorV1Alpha1KongServiceFacadeReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=incubator.ingress-controller.konghq.com,resources=kongservicefacades,verbs=get;list;watch
-//+kubebuilder:rbac:groups=incubator.ingress-controller.konghq.com,resources=kongservicefacades/status,verbs=get;update;patch
+	//+kubebuilder:rbac:groups=incubator.ingress-controller.konghq.com,resources=kongservicefacades,verbs=get;list;watch
+	//+kubebuilder:rbac:groups=incubator.ingress-controller.konghq.com,resources=kongservicefacades/status,verbs=get;update;patch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *IncubatorV1Alpha1KongServiceFacadeReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("IncubatorV1Alpha1KongServiceFacade", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(incubatorv1alpha1.KongServiceFacade)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "KongServiceFacade", "namespace", req.Namespace, "name", req.Name)
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	class := new(netv1.IngressClass)
-	if !r.DisableIngressClassLookups {
-		if err := r.Get(ctx, k8stypes.NamespacedName{Name: r.IngressClassName}, class); err != nil {
-			// we log this without taking action to support legacy configurations that only set ingressClassName or
-			// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
-			// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
-			// if none exists.
-			log.V(logging.DebugLevel).Info("Could not retrieve IngressClass", "ingressclass", r.IngressClassName)
-		}
-	}
-	// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
-	if !ctrlutils.MatchesIngressClass(obj, r.IngressClassName, ctrlutils.IsDefaultIngressClass(class)) {
-		log.V(logging.DebugLevel).Info("Object missing ingress class, ensuring it's removed from configuration",
-			"namespace", req.Namespace, "name", req.Name, "class", r.IngressClassName)
-		return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-	} else {
-		log.V(logging.DebugLevel).Info("Object has matching ingress class", "namespace", req.Namespace, "name", req.Name,
-			"class", r.IngressClassName)
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-	// if status updates are enabled report the status for the object
-	if r.DataplaneClient.AreKubernetesObjectReportsEnabled() {
-		configurationStatus := r.DataplaneClient.KubernetesObjectConfigurationStatus(obj)
-		log.V(logging.DebugLevel).Info("Updating programmed condition status", "namespace", req.Namespace, "name", req.Name, "configuration_status", configurationStatus)
-		conditions, updateNeeded := ctrlutils.EnsureProgrammedCondition(
-			configurationStatus,
-			obj.Generation,
-			obj.Status.Conditions,
-			ctrlutils.WithUnknownMessage("Found no references to this resource in Ingress or similar resources."),
-		)
-		obj.Status.Conditions = conditions
-		if updateNeeded {
-			return ctrl.Result{}, r.Status().Update(ctx, obj)
-		}
-		log.V(logging.DebugLevel).Info("Status update not needed", "namespace", req.Namespace, "name", req.Name)
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// clean the object up if it's being deleted
+
+// wait until the object is no longer present in the cache
+
+// we log this without taking action to support legacy configurations that only set ingressClassName or
+// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
+// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
+// if none exists.
+
+// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
+
+// update the kong Admin API with the changes
+
+// if status updates are enabled report the status for the object
 
 // -----------------------------------------------------------------------------
 // KongV1Alpha1 KongVault - Reconciler
@@ -1907,155 +881,51 @@ var _ controllers.Reconciler = &KongV1Alpha1KongVaultReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *KongV1Alpha1KongVaultReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("KongV1Alpha1KongVault").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	// if configured, start the status updater controller
-	if r.StatusQueue != nil {
-		blder.WatchesRawSource(
-			source.Channel(
-				r.StatusQueue.Subscribe(schema.GroupVersionKind{
-					Group:   "configuration.konghq.com",
-					Version: "v1alpha1",
-					Kind:    "KongVault",
-				}),
-				&handler.EnqueueRequestForObject{},
-			),
-		)
-	}
-	cpRefPredicate := ctrlutils.GenerateCPReferenceMatchesPredicate[*kongv1alpha1.KongVault]()
-	if !r.DisableIngressClassLookups {
-		blder.Watches(&netv1.IngressClass{},
-			handler.EnqueueRequestsFromMapFunc(r.listClassless),
-			builder.WithPredicates(
-				predicate.NewPredicateFuncs(ctrlutils.IsDefaultIngressClass),
-				cpRefPredicate,
-			),
-		)
-	}
-	preds := ctrlutils.GeneratePredicateFuncsForIngressClassFilter(r.IngressClassName)
-	return blder.Watches(&kongv1alpha1.KongVault{},
-		&handler.EnqueueRequestForObject{},
-		builder.WithPredicates(
-			preds,
-			cpRefPredicate,
-		),
-	).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
+
+// if configured, start the status updater controller
 
 // listClassless finds and reconciles all objects without ingress class information
 func (r *KongV1Alpha1KongVaultReconciler) listClassless(ctx context.Context, obj client.Object) []reconcile.Request {
-	resourceList := &kongv1alpha1.KongVaultList{}
-	if err := r.Client.List(ctx, resourceList); err != nil {
-		r.Log.Error(err, "Failed to list classless kongvaults")
-		return nil
-	}
-	var recs []reconcile.Request
-	for i, resource := range resourceList.Items {
-		if ctrlutils.IsIngressClassEmpty(&resourceList.Items[i]) {
-			recs = append(recs, reconcile.Request{
-				NamespacedName: k8stypes.NamespacedName{
-					Namespace: resource.Namespace,
-					Name:      resource.Name,
-				},
-			})
-		}
-	}
-	return recs
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // SetLogger sets the logger.
 func (r *KongV1Alpha1KongVaultReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongvaults,verbs=get;list;watch
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongvaults/status,verbs=get;update;patch
+	//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongvaults,verbs=get;list;watch
+	//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongvaults/status,verbs=get;update;patch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *KongV1Alpha1KongVaultReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("KongV1Alpha1KongVault", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(kongv1alpha1.KongVault)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "KongVault", "namespace", req.Namespace, "name", req.Name)
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	class := new(netv1.IngressClass)
-	if !r.DisableIngressClassLookups {
-		if err := r.Get(ctx, k8stypes.NamespacedName{Name: r.IngressClassName}, class); err != nil {
-			// we log this without taking action to support legacy configurations that only set ingressClassName or
-			// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
-			// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
-			// if none exists.
-			log.V(logging.DebugLevel).Info("Could not retrieve IngressClass", "ingressclass", r.IngressClassName)
-		}
-	}
-	// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
-	if !ctrlutils.MatchesIngressClass(obj, r.IngressClassName, ctrlutils.IsDefaultIngressClass(class)) {
-		log.V(logging.DebugLevel).Info("Object missing ingress class, ensuring it's removed from configuration",
-			"namespace", req.Namespace, "name", req.Name, "class", r.IngressClassName)
-		return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-	} else {
-		log.V(logging.DebugLevel).Info("Object has matching ingress class", "namespace", req.Namespace, "name", req.Name,
-			"class", r.IngressClassName)
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-	// if status updates are enabled report the status for the object
-	if r.DataplaneClient.AreKubernetesObjectReportsEnabled() {
-		configurationStatus := r.DataplaneClient.KubernetesObjectConfigurationStatus(obj)
-		log.V(logging.DebugLevel).Info("Updating programmed condition status", "namespace", req.Namespace, "name", req.Name, "configuration_status", configurationStatus)
-		conditions, updateNeeded := ctrlutils.EnsureProgrammedCondition(
-			configurationStatus,
-			obj.Generation,
-			obj.Status.Conditions,
-		)
-		obj.Status.Conditions = conditions
-		if updateNeeded {
-			return ctrl.Result{}, r.Status().Update(ctx, obj)
-		}
-		log.V(logging.DebugLevel).Info("Status update not needed", "namespace", req.Namespace, "name", req.Name)
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// clean the object up if it's being deleted
+
+// wait until the object is no longer present in the cache
+
+// we log this without taking action to support legacy configurations that only set ingressClassName or
+// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
+// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
+// if none exists.
+
+// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
+
+// update the kong Admin API with the changes
+
+// if status updates are enabled report the status for the object
 
 // -----------------------------------------------------------------------------
 // KongV1Alpha1 KongCustomEntity - Reconciler
@@ -2079,152 +949,51 @@ var _ controllers.Reconciler = &KongV1Alpha1KongCustomEntityReconciler{}
 
 // SetupWithManager sets up the controller with the Manager.
 func (r *KongV1Alpha1KongCustomEntityReconciler) SetupWithManager(mgr ctrl.Manager) error {
-	blder := ctrl.NewControllerManagedBy(mgr).
-		// set the controller name
-		Named("KongV1Alpha1KongCustomEntity").
-		WithOptions(controller.Options{
-			LogConstructor: func(_ *reconcile.Request) logr.Logger {
-				return r.Log
-			},
-			CacheSyncTimeout: r.CacheSyncTimeout,
-		})
-	// if configured, start the status updater controller
-	if r.StatusQueue != nil {
-		blder.WatchesRawSource(
-			source.Channel(
-				r.StatusQueue.Subscribe(schema.GroupVersionKind{
-					Group:   "configuration.konghq.com",
-					Version: "v1alpha1",
-					Kind:    "KongCustomEntity",
-				}),
-				&handler.EnqueueRequestForObject{},
-			),
-		)
-	}
-	if !r.DisableIngressClassLookups {
-		blder.Watches(&netv1.IngressClass{},
-			handler.EnqueueRequestsFromMapFunc(r.listClassless),
-			builder.WithPredicates(
-				predicate.NewPredicateFuncs(ctrlutils.IsDefaultIngressClass),
-			),
-		)
-	}
-	preds := ctrlutils.GeneratePredicateFuncsForIngressClassFilter(r.IngressClassName)
-	return blder.Watches(&kongv1alpha1.KongCustomEntity{},
-		&handler.EnqueueRequestForObject{},
-		builder.WithPredicates(
-			preds,
-		),
-	).
-		Complete(r)
+	_ = "STUB: not implemented"
+	return nil
 }
+
+// set the controller name
+
+// if configured, start the status updater controller
 
 // listClassless finds and reconciles all objects without ingress class information
 func (r *KongV1Alpha1KongCustomEntityReconciler) listClassless(ctx context.Context, obj client.Object) []reconcile.Request {
-	resourceList := &kongv1alpha1.KongCustomEntityList{}
-	if err := r.Client.List(ctx, resourceList); err != nil {
-		r.Log.Error(err, "Failed to list classless kongcustomentities")
-		return nil
-	}
-	var recs []reconcile.Request
-	for i, resource := range resourceList.Items {
-		if ctrlutils.IsIngressClassEmpty(&resourceList.Items[i]) {
-			recs = append(recs, reconcile.Request{
-				NamespacedName: k8stypes.NamespacedName{
-					Namespace: resource.Namespace,
-					Name:      resource.Name,
-				},
-			})
-		}
-	}
-	return recs
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // SetLogger sets the logger.
 func (r *KongV1Alpha1KongCustomEntityReconciler) SetLogger(l logr.Logger) {
-	r.Log = l
-}
+	_ = "STUB: not implemented"
 
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongcustomentities,verbs=get;list;watch
-//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongcustomentities/status,verbs=get;update;patch
+	//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongcustomentities,verbs=get;list;watch
+	//+kubebuilder:rbac:groups=configuration.konghq.com,resources=kongcustomentities/status,verbs=get;update;patch
+	return
+}
 
 // Reconcile processes the watched objects
 func (r *KongV1Alpha1KongCustomEntityReconciler) Reconcile(ctx context.Context, req ctrl.Request) (ctrl.Result, error) {
-	log := r.Log.WithValues("KongV1Alpha1KongCustomEntity", req.NamespacedName)
-
-	// get the relevant object
-	obj := new(kongv1alpha1.KongCustomEntity)
-
-	if err := r.Get(ctx, req.NamespacedName, obj); err != nil {
-		if apierrors.IsNotFound(err) {
-			obj.Namespace = req.Namespace
-			obj.Name = req.Name
-
-			return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-		}
-		return ctrl.Result{}, err
-	}
-	log.V(logging.DebugLevel).Info("Reconciling resource", "namespace", req.Namespace, "name", req.Name)
-
-	// clean the object up if it's being deleted
-	if !obj.DeletionTimestamp.IsZero() && time.Now().After(obj.DeletionTimestamp.Time) {
-		log.V(logging.DebugLevel).Info("Resource is being deleted, its configuration will be removed", "type", "KongCustomEntity", "namespace", req.Namespace, "name", req.Name)
-
-		objectExistsInCache, err := r.DataplaneClient.ObjectExists(obj)
-		if err != nil {
-			return ctrl.Result{}, err
-		}
-		if objectExistsInCache {
-			if err := r.DataplaneClient.DeleteObject(obj); err != nil {
-				return ctrl.Result{}, err
-			}
-			return ctrl.Result{Requeue: true}, nil // wait until the object is no longer present in the cache
-		}
-		return ctrl.Result{}, nil
-	}
-
-	class := new(netv1.IngressClass)
-	if !r.DisableIngressClassLookups {
-		if err := r.Get(ctx, k8stypes.NamespacedName{Name: r.IngressClassName}, class); err != nil {
-			// we log this without taking action to support legacy configurations that only set ingressClassName or
-			// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
-			// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
-			// if none exists.
-			log.V(logging.DebugLevel).Info("Could not retrieve IngressClass", "ingressclass", r.IngressClassName)
-		}
-	}
-	// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
-	if !ctrlutils.MatchesIngressClass(obj, r.IngressClassName, ctrlutils.IsDefaultIngressClass(class)) {
-		log.V(logging.DebugLevel).Info("Object missing ingress class, ensuring it's removed from configuration",
-			"namespace", req.Namespace, "name", req.Name, "class", r.IngressClassName)
-		return ctrl.Result{}, r.DataplaneClient.DeleteObject(obj)
-	} else {
-		log.V(logging.DebugLevel).Info("Object has matching ingress class", "namespace", req.Namespace, "name", req.Name,
-			"class", r.IngressClassName)
-	}
-
-	// update the kong Admin API with the changes
-	if err := r.DataplaneClient.UpdateObject(obj); err != nil {
-		return ctrl.Result{}, err
-	}
-	// if status updates are enabled report the status for the object
-	if r.DataplaneClient.AreKubernetesObjectReportsEnabled() {
-		configurationStatus := r.DataplaneClient.KubernetesObjectConfigurationStatus(obj)
-		log.V(logging.DebugLevel).Info("Updating programmed condition status", "namespace", req.Namespace, "name", req.Name, "configuration_status", configurationStatus)
-		conditions, updateNeeded := ctrlutils.EnsureProgrammedCondition(
-			configurationStatus,
-			obj.Generation,
-			obj.Status.Conditions,
-		)
-		obj.Status.Conditions = conditions
-		if updateNeeded {
-			return ctrl.Result{}, r.Status().Update(ctx, obj)
-		}
-		log.V(logging.DebugLevel).Info("Status update not needed", "namespace", req.Namespace, "name", req.Name)
-	}
-
-	return ctrl.Result{}, nil
+	_ = "STUB: not implemented"
+	return *new(ctrl.Result), nil
 }
+
+// get the relevant object
+
+// clean the object up if it's being deleted
+
+// wait until the object is no longer present in the cache
+
+// we log this without taking action to support legacy configurations that only set ingressClassName or
+// used the class annotation and did not create a corresponding IngressClass. We only need this to determine
+// if the IngressClass is default or to configure default settings, and can assume no/no additional defaults
+// if none exists.
+
+// if the object is not configured with our ingress.class, then we need to ensure it's removed from the cache
+
+// update the kong Admin API with the changes
+
+// if status updates are enabled report the status for the object
 
 // -----------------------------------------------------------------------------
 // API Group "" resource nodes

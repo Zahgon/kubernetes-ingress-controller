@@ -1,12 +1,8 @@
 package utils
 
 import (
-	"github.com/samber/lo"
 	metav1 "k8s.io/apimachinery/pkg/apis/meta/v1"
 
-	configurationv1 "github.com/kong/kubernetes-configuration/v2/api/configuration/v1"
-
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/util"
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/util/kubernetes/object"
 )
 
@@ -26,11 +22,8 @@ type ProgrammedConditionOption func(object.ConfigurationStatus, *metav1.Conditio
 // WithUnknownMessage sets the message of the desired Programmed condition to the given message if the
 // configuration status is Unknown.
 func WithUnknownMessage(message string) ProgrammedConditionOption {
-	return func(status object.ConfigurationStatus, condition *metav1.Condition) {
-		if status == object.ConfigurationStatusUnknown {
-			condition.Message = message
-		}
-	}
+	_ = "STUB: not implemented"
+	return *new(ProgrammedConditionOption)
 }
 
 // EnsureProgrammedCondition ensures that the programmed condition is present in the conditions slice with the
@@ -47,60 +40,8 @@ func EnsureProgrammedCondition(
 	updatedConditions []metav1.Condition,
 	updateNeeded bool,
 ) {
-	var (
-		status  metav1.ConditionStatus
-		reason  configurationv1.ConditionReason
-		message string
-	)
-	switch configurationStatus {
-	case object.ConfigurationStatusSucceeded:
-		status = metav1.ConditionTrue
-		reason = configurationv1.ReasonProgrammed
-		message = ProgrammedConditionTrueMessage
-	case object.ConfigurationStatusFailed:
-		status = metav1.ConditionFalse
-		reason = configurationv1.ReasonInvalid
-		message = ProgrammedConditionFalseInvalidMessage
-	case object.ConfigurationStatusUnknown:
-		status = metav1.ConditionFalse
-		reason = configurationv1.ReasonPending
-		message = ProgrammedConditionFalsePendingMessage
-	}
-
-	desiredCondition := metav1.Condition{
-		Type:               string(configurationv1.ConditionProgrammed),
-		Status:             status,
-		ObservedGeneration: objectGeneration,
-		LastTransitionTime: metav1.Now(),
-		Reason:             string(reason),
-		Message:            message,
-	}
-	for _, opt := range options {
-		opt(configurationStatus, &desiredCondition)
-	}
-
-	hasMatchingCondition := util.CheckCondition(
-		conditions,
-		util.ConditionType(desiredCondition.Type),
-		util.ConditionReason(desiredCondition.Reason),
-		desiredCondition.Status,
-		desiredCondition.ObservedGeneration,
-	)
-
-	if hasMatchingCondition {
-		return conditions, false
-	}
-
-	_, idx, ok := lo.FindIndexOf(conditions, func(c metav1.Condition) bool { return c.Type == string(configurationv1.ConditionProgrammed) })
-	if !ok {
-		conditions = append(conditions, desiredCondition)
-	} else {
-		// Do not update existing "Programmed" condition to Unknown to prevent races on updating status when new instance starts.
-		if configurationStatus == object.ConfigurationStatusUnknown {
-			return conditions, false
-		}
-		conditions[idx] = desiredCondition
-	}
-
-	return conditions, true
+	_ = "STUB: not implemented"
+	return nil, false
 }
+
+// Do not update existing "Programmed" condition to Unknown to prevent races on updating status when new instance starts.

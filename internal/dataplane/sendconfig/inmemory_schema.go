@@ -21,18 +21,13 @@ type ConsumerGroupConsumerRelationship struct {
 type DefaultContentToDBLessConfigConverter struct{}
 
 func (DefaultContentToDBLessConfigConverter) Convert(content *file.Content) DBLessConfig {
-	dblessConfig := DBLessConfig{
-		Content: *content,
-	}
-
-	// DBLess schema does not support decK's Info section.
-	dblessConfig.Info = nil
-
-	// DBLess schema does not 1-1 match decK's schema for ConsumerGroups.
-	convertConsumerGroups(&dblessConfig)
-
-	return dblessConfig
+	_ = "STUB: not implemented"
+	return *new(DBLessConfig)
 }
+
+// DBLess schema does not support decK's Info section.
+
+// DBLess schema does not 1-1 match decK's schema for ConsumerGroups.
 
 // convertConsumerGroups drops consumer groups related fields that are not supported in DBLess schema:
 //   - Content.Consumers[].Groups,
@@ -42,23 +37,16 @@ func (DefaultContentToDBLessConfigConverter) Convert(content *file.Content) DBLe
 // In their place it creates relationships slices:
 //   - ConsumerGroupConsumerRelationships
 func convertConsumerGroups(dblessConfig *DBLessConfig) {
+	_ = "STUB: not implemented"
 	// DBLess schema does not support Consumer.Groups field...
-	for i, c := range dblessConfig.Consumers {
-		// ... therefore we need to convert them to relationships...
-		for _, cg := range dblessConfig.Content.Consumers[i].Groups {
-			dblessConfig.ConsumerGroupConsumerRelationships = append(dblessConfig.ConsumerGroupConsumerRelationships, ConsumerGroupConsumerRelationship{
-				// ... by using FriendlyName() that ensures returning ID if Name is nil...
-				ConsumerGroup: cg.FriendlyName(),
-				Consumer:      c.FriendlyName(),
-			})
-		}
-		// ... and remove them from the Consumer struct.
-		dblessConfig.Content.Consumers[i].Groups = nil
-	}
-	// DBLess schema does not support ConsumerGroups.Consumers and ConsumerGroups.Plugins fields so we need to remove
-	// them.
-	for i := range dblessConfig.ConsumerGroups {
-		dblessConfig.Content.ConsumerGroups[i].Consumers = nil
-		dblessConfig.Content.ConsumerGroups[i].Plugins = nil
-	}
+	return
 }
+
+// ... therefore we need to convert them to relationships...
+
+// ... by using FriendlyName() that ensures returning ID if Name is nil...
+
+// ... and remove them from the Consumer struct.
+
+// DBLess schema does not support ConsumerGroups.Consumers and ConsumerGroups.Plugins fields so we need to remove
+// them.

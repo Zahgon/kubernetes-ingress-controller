@@ -1,11 +1,5 @@
 package util
 
-import (
-	"fmt"
-	"os/exec"
-	"strings"
-)
-
 // This hack is tracked in https://github.com/Kong/kubernetes-ingress-controller/issues/1613:
 //
 // The test process (`go test github.com/Kong/kubernetes-ingress-controller/test/integration/...`) serves the webhook
@@ -26,9 +20,7 @@ import (
 const AdmissionWebhookListenPort = 49023
 
 // GetAdmissionWebhookListenHost returns the host IP address depends on environment where the test is running.
-func GetAdmissionWebhookListenHost() string {
-	return admissionWebhookListenHost
-}
+func GetAdmissionWebhookListenHost() string { _ = "STUB: not implemented"; return "" }
 
 var admissionWebhookListenHost = getHostIPbyType(getHostType())
 
@@ -41,34 +33,10 @@ const (
 )
 
 func getHostIPbyType(ht hostType) string {
+	_ = "STUB: not implemented"
 	// Read more about those IPs in the docs of particular solution, e.g. for Lima:
 	// https://github.com/lima-vm/socket_vmnet?tab=readme-ov-file#how-to-use-static-ip-addresses
-	switch ht {
-	case hostTypeColima:
-		return "192.168.5.2"
-	case hostTypeLima:
-		return "192.168.105.1"
-	case defaultDocker:
-		return "172.17.0.1"
-	default:
-		panic("unsupported host type")
-	}
+	return ""
 }
 
-func getHostType() hostType {
-	cmd := exec.Command("docker", "info", "--format", "{{.Name}}")
-	out, err := cmd.CombinedOutput()
-	output := string(out)
-	if err != nil {
-		fmt.Printf("Failed to run %q command %s\n%s\n", cmd.String(), err, output)
-		return defaultDocker
-	}
-	switch {
-	case strings.Contains(output, "colima"):
-		return hostTypeColima
-	case strings.Contains(output, "lima"):
-		return hostTypeLima
-	default:
-		return defaultDocker
-	}
-}
+func getHostType() hostType { _ = "STUB: not implemented"; return *new(hostType) }

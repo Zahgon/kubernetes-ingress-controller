@@ -1,7 +1,6 @@
 package builder
 
 import (
-	"github.com/samber/lo"
 	corev1 "k8s.io/api/core/v1"
 	"k8s.io/apimachinery/pkg/util/intstr"
 )
@@ -12,54 +11,55 @@ type ServicePortBuilder struct {
 	sp corev1.ServicePort
 }
 
-func NewServicePort() *ServicePortBuilder {
-	return &ServicePortBuilder{
-		sp: corev1.ServicePort{},
-	}
-}
+func NewServicePort() *ServicePortBuilder { _ = "STUB: not implemented"; return nil }
 
 // WithNodePort sets the target port on the service port.
 func (b *ServicePortBuilder) WithNodePort(port int32) *ServicePortBuilder {
-	b.sp.NodePort = port
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // WithTargetPort sets the target port on the service port.
 func (b *ServicePortBuilder) WithTargetPort(targetport intstr.IntOrString) *ServicePortBuilder {
-	b.sp.TargetPort = targetport
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // WithPort sets the port on the service port.
 func (b *ServicePortBuilder) WithPort(port int32) *ServicePortBuilder {
-	b.sp.Port = port
-	return b
+	_ = "STUB: not implemented"
+	return nil
+
+	// WithAppProtocol sets the app protocol on the service port.
 }
 
-// WithAppProtocol sets the app protocol on the service port.
 func (b *ServicePortBuilder) WithAppProtocol(appproto string) *ServicePortBuilder {
-	b.sp.AppProtocol = lo.ToPtr(appproto)
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // WithProtocol sets the protocol on the service port.
 func (b *ServicePortBuilder) WithProtocol(proto corev1.Protocol) *ServicePortBuilder {
-	b.sp.Protocol = proto
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // WithName sets the name on the service port.
 func (b *ServicePortBuilder) WithName(name string) *ServicePortBuilder {
-	b.sp.Name = name
-	return b
+	_ = "STUB: not implemented"
+	return nil
+
+	// Build returns the configured ServicePort.
 }
 
-// Build returns the configured ServicePort.
 func (b *ServicePortBuilder) Build() corev1.ServicePort {
-	return b.sp
+	_ = "STUB: not implemented"
+
+	// IntoSlice returns the configured ServicePort in a slice.
+	return *new(corev1.ServicePort)
 }
 
-// IntoSlice returns the configured ServicePort in a slice.
 func (b *ServicePortBuilder) IntoSlice() []corev1.ServicePort {
-	return []corev1.ServicePort{b.sp}
+	_ = "STUB: not implemented"
+	return nil
 }

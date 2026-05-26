@@ -1,36 +1,19 @@
 package flags
 
-import "fmt"
-
 type ValidatedValueOpt[T any] func(*ValidatedValue[T])
 
 // WithDefault sets the default value for the validated variable.
-func WithDefault[T any](defaultValue T) ValidatedValueOpt[T] {
-	return func(v *ValidatedValue[T]) {
-		*v.variable = defaultValue
+func WithDefault[T any](defaultValue T) ValidatedValueOpt[T] { _ = "STUB: not implemented"; return nil }
 
-		// Assign origin which is used in ValidatedValue[T]'s String() string
-		// func so that we get a pretty printed default.
-		v.origin = stringFromAny(defaultValue)
-	}
-}
+// Assign origin which is used in ValidatedValue[T]'s String() string
+// func so that we get a pretty printed default.
 
-func stringFromAny(s any) string {
-	switch ss := s.(type) {
-	case string:
-		return ss
-	case fmt.Stringer:
-		return fmt.Sprintf("%q", ss.String())
-	default:
-		panic(fmt.Errorf("unknown type %T", s))
-	}
-}
+func stringFromAny(s any) string { _ = "STUB: not implemented"; return "" }
 
 // WithTypeNameOverride overrides the type name that's printed in the help message.
 func WithTypeNameOverride[T any](typeName string) ValidatedValueOpt[T] {
-	return func(v *ValidatedValue[T]) {
-		v.typeName = typeName
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // ValidatedValue implements `pflag.Value` interface. It can be used for hooking up arbitrary validation logic to any type.
@@ -48,35 +31,12 @@ type ValidatedValue[T any] struct {
 // the flag, see: bindEnvVars).
 // It accepts a variadic list of options that can be used e.g. to set the default value or override the type name.
 func NewValidatedValue[T any](variable *T, constructor func(flagValue string) (T, error), opts ...ValidatedValueOpt[T]) ValidatedValue[T] {
-	v := ValidatedValue[T]{
-		constructor: constructor,
-		variable:    variable,
-	}
-	for _, opt := range opts {
-		opt(&v)
-	}
-	return v
-}
-
-func (v ValidatedValue[T]) String() string {
-	return v.origin
-}
-
-func (v ValidatedValue[T]) Set(s string) error {
-	value, err := v.constructor(s)
-	if err != nil {
-		return err
-	}
-
-	*v.variable = value
+	_ = "STUB: not implemented"
 	return nil
 }
 
-func (v ValidatedValue[T]) Type() string {
-	if v.typeName != "" {
-		return v.typeName
-	}
+func (v ValidatedValue[T]) String() string { _ = "STUB: not implemented"; return "" }
 
-	var t T
-	return fmt.Sprintf("%T", t)
-}
+func (v ValidatedValue[T]) Set(s string) error { _ = "STUB: not implemented"; return nil }
+
+func (v ValidatedValue[T]) Type() string { _ = "STUB: not implemented"; return "" }

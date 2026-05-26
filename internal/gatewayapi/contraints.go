@@ -1,8 +1,6 @@
 package gatewayapi
 
 import (
-	"fmt"
-
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
 
@@ -38,9 +36,4 @@ type PluginLabelReference struct {
 	Name      string
 }
 
-func (plr PluginLabelReference) String() string {
-	if plr.Namespace == nil {
-		return plr.Name
-	}
-	return fmt.Sprintf("%s:%s", *plr.Namespace, plr.Name)
-}
+func (plr PluginLabelReference) String() string { _ = "STUB: not implemented"; return "" }

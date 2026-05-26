@@ -2,7 +2,6 @@ package manager
 
 import (
 	"context"
-	"fmt"
 	"net/http"
 
 	"github.com/go-logr/logr"
@@ -11,7 +10,6 @@ import (
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/clients"
 	managerinternal "github.com/kong/kubernetes-ingress-controller/v3/internal/manager"
 	managercfg "github.com/kong/kubernetes-ingress-controller/v3/pkg/manager/config"
-	"github.com/kong/kubernetes-ingress-controller/v3/pkg/telemetry"
 )
 
 // Manager is an object representing an instance of the Kong Ingress Controller.
@@ -24,87 +22,48 @@ type Manager struct {
 
 // NewManager creates a new instance of the Kong Ingress Controller. It does not start the controller.
 func NewManager(ctx context.Context, id ID, logger logr.Logger, cfg managercfg.Config) (*Manager, error) {
-	m, err := managerinternal.New(ctx, id, cfg, logger)
-	if err != nil {
-		return nil, fmt.Errorf("failed to create manager: %w", err)
-	}
-
-	return &Manager{
-		id:      id,
-		cfg:     cfg,
-		logger:  logger.WithValues("managerID", id.String()),
-		manager: m,
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // Run starts the Kong Ingress Controller. It blocks until the context is cancelled.
 // It should be called only once per Manager instance.
 func (m *Manager) Run(ctx context.Context) error {
+	_ = "STUB: not implemented"
 	// Enable anonymous reporting if enabled.
-	if m.cfg.AnonymousReports {
-		stopAnonymousReports, err := telemetry.SetupAnonymousReports(
-			ctx,
-			m.GetKubeconfig(),
-			m.GetClientsManager(),
-			telemetry.ReportConfig{
-				SplunkEndpoint:                   m.cfg.SplunkEndpoint,
-				SplunkEndpointInsecureSkipVerify: m.cfg.SplunkEndpointInsecureSkipVerify,
-				TelemetryPeriod:                  m.cfg.TelemetryPeriod,
-				ReportValues: telemetry.ReportValues{
-					PublishServiceNN:               m.cfg.PublishService.OrEmpty(),
-					FeatureGates:                   m.cfg.FeatureGates,
-					MeshDetection:                  len(m.cfg.WatchNamespaces) == 0,
-					KonnectSyncEnabled:             m.cfg.Konnect.ConfigSynchronizationEnabled,
-					GatewayServiceDiscoveryEnabled: m.cfg.KongAdminSvc.IsPresent(),
-				},
-			},
-			m.id,
-			m.cfg.AnonymousReportsFixedPayloadCustomizer,
-		)
-		if err != nil {
-			m.logger.Error(err, "Failed setting up anonymous reports, continuing without telemetry")
-		} else {
-			go func() {
-				<-ctx.Done()
-				m.logger.Info("Stopping anonymous reports")
-				stopAnonymousReports()
-			}()
-		}
-	} else {
-		m.logger.Info("Anonymous reports disabled, skipping")
-	}
-
-	return m.manager.Run(ctx)
+	return nil
 }
 
 // IsReady checks if the controller manager is ready to manage resources.
 // It's only valid to call this method after the controller manager has been started
 // with method Run(ctx).
-func (m *Manager) IsReady() error {
-	return m.manager.IsReady()
-}
+func (m *Manager) IsReady() error { _ = "STUB: not implemented"; return nil }
 
 // ID returns the unique identifier of the manager.
 func (m *Manager) ID() ID {
-	return m.id
+	_ = "STUB: not implemented"
+
+	// Config returns the configuration of the manager.
+	return *new(ID)
 }
 
-// Config returns the configuration of the manager.
 func (m *Manager) Config() managercfg.Config {
-	return m.cfg
+	_ = "STUB: not implemented"
+
+	// GetKubeconfig returns the Kubernetes REST config object associated with the instance.
+	return *new(managercfg.Config)
 }
 
-// GetKubeconfig returns the Kubernetes REST config object associated with the instance.
-func (m *Manager) GetKubeconfig() *rest.Config {
-	return m.manager.GetKubeconfig()
-}
+func (m *Manager) GetKubeconfig() *rest.Config { _ = "STUB: not implemented"; return nil }
 
 // GetClientsManager returns the clients manager associated with the instance.
 func (m *Manager) GetClientsManager() *clients.AdminAPIClientsManager {
-	return m.manager.GetClientsManager()
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // DiagnosticsHandler returns the diagnostics handler of the manager if available. Otherwise, it returns nil.
 func (m *Manager) DiagnosticsHandler() http.Handler {
-	return m.manager.DiagnosticsHandler()
+	_ = "STUB: not implemented"
+	return *new(http.Handler)
 }

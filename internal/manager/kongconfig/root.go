@@ -2,16 +2,10 @@ package kongconfig
 
 import (
 	"context"
-	"errors"
-	"fmt"
-	"sync"
 	"time"
 
-	"github.com/avast/retry-go/v4"
 	"github.com/go-logr/logr"
 	"github.com/kong/go-kong/kong"
-	"github.com/samber/lo"
-	"golang.org/x/sync/errgroup"
 
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/adminapi"
 	dpconf "github.com/kong/kubernetes-ingress-controller/v3/internal/dataplane/config"
@@ -31,157 +25,52 @@ type KongStartUpOptions struct {
 // - router flavor
 // - kong version.
 func ValidateRoots(roots []Root, skipCACerts bool) (*KongStartUpOptions, error) {
-	if err := errors.Join(lo.Map(roots, validateRootFunc(skipCACerts))...); err != nil {
-		return nil, fmt.Errorf("failed to validate kong Roots: %w", err)
-	}
-
-	// To be dropped as a part of https://github.com/Kong/kubernetes-ingress-controller/issues/3590.
-	uniqs := lo.UniqBy(roots, getRootKeyFunc(skipCACerts))
-	if len(uniqs) != 1 {
-		return nil,
-			fmt.Errorf("there should only be one dbmode:version combination across configured kong instances while there are (%d): %v", len(uniqs), uniqs)
-	}
-
-	dbMode, err := DBModeFromRoot(uniqs[0])
-	if err != nil {
-		return nil, err
-	}
-
-	kongVersion, err := KongVersionFromRoot(uniqs[0])
-	if err != nil {
-		return nil, err
-	}
-
-	routerFlavor, err := RouterFlavorFromRoot(uniqs[0])
-	if err != nil {
-		return nil, err
-	}
-
-	return &KongStartUpOptions{
-		DBMode:       dbMode,
-		RouterFlavor: routerFlavor,
-		Version:      kongVersion,
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
-func extractConfigurationFromRoot(r Root) (map[string]any, error) {
-	rootConfig, ok := r["configuration"].(map[string]any)
-	if !ok {
-		return nil, fmt.Errorf(
-			"invalid root configuration, expected a map[string]any got %T",
-			r["configuration"],
-		)
-	}
+// To be dropped as a part of https://github.com/Kong/kubernetes-ingress-controller/issues/3590.
 
-	return rootConfig, nil
+func extractConfigurationFromRoot(r Root) (map[string]any, error) {
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func DBModeFromRoot(r Root) (dpconf.DBMode, error) {
-	rootConfig, err := extractConfigurationFromRoot(r)
-	if err != nil {
-		return "", err
-	}
-
-	const dbModeKey = "database"
-	dbMode, exist := rootConfig["database"]
-	if !exist {
-		return "", fmt.Errorf("no value in root configuration for key %q", dbModeKey)
-	}
-	dbModeStr, ok := dbMode.(string)
-	if !ok {
-		return "", fmt.Errorf("invalid %q type, expected a string, got %T", dbModeKey, dbMode)
-	}
-
-	return dpconf.NewDBMode(dbModeStr)
+	_ = "STUB: not implemented"
+	return *new(dpconf.DBMode), nil
 }
 
 func RouterFlavorFromRoot(r Root) (dpconf.RouterFlavor, error) {
-	rootConfig, err := extractConfigurationFromRoot(r)
-	if err != nil {
-		return "", err
-	}
-
-	const routerFlavorKey = "router_flavor"
-	routerFlavor, exist := rootConfig[routerFlavorKey]
-	if !exist {
-		return "", fmt.Errorf("missing field %q  from Kong Gateway's configuration root", routerFlavorKey)
-	}
-	routerFlavorStr, ok := routerFlavor.(string)
-	if !ok {
-		return "", fmt.Errorf("invalid %q type, expected a string, got %T", routerFlavorKey, routerFlavor)
-	}
-	return dpconf.RouterFlavor(routerFlavorStr), nil
+	_ = "STUB: not implemented"
+	return *new(dpconf.RouterFlavor), nil
 }
 
 func KongVersionFromRoot(r Root) (kong.Version, error) {
-	v := kong.VersionFromInfo(r)
-	kv, err := kong.ParseSemanticVersion(v)
-	if err != nil {
-		return kong.Version{}, fmt.Errorf("could not parse Kong version (%s): %w", v, err)
-	}
-	return kv, nil
+	_ = "STUB: not implemented"
+	return *new(kong.Version), nil
 }
 
 // Root represents Kong Gateway configuration root.
 type Root map[string]any
 
-func (kr Root) Validate(skipCACerts bool) error {
-	dbMode, err := DBModeFromRoot(kr)
-	if err != nil {
-		return err
-	}
+func (kr Root) Validate(skipCACerts bool) error { _ = "STUB: not implemented"; return nil }
 
-	if err := validateDBMode(dbMode, skipCACerts); err != nil {
-		return err
-	}
-
-	if _, err = KongVersionFromRoot(kr); err != nil {
-		return err
-	}
-
-	return nil
-}
-
-func (kr Root) Key(skipCACerts bool) string {
-	dbMode, err := DBModeFromRoot(kr)
-	if err != nil {
-		return ""
-	}
-
-	if err := validateDBMode(dbMode, skipCACerts); err != nil {
-		return ""
-	}
-
-	return string(dbMode)
-}
+func (kr Root) Key(skipCACerts bool) string { _ = "STUB: not implemented"; return "" }
 
 func validateRootFunc(skipCACerts bool) func(Root, int) error {
-	return func(r Root, _ int) error {
-		return r.Validate(skipCACerts)
-	}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 // getRootKeyFunc generates a key for mapping a kong root to a string.
 // It assumes that the provided configuration root has already been verified with a validation
 // function return by validateRootFunc.
-func getRootKeyFunc(skipCACerts bool) func(Root) string {
-	return func(r Root) string {
-		return r.Key(skipCACerts)
-	}
-}
+func getRootKeyFunc(skipCACerts bool) func(Root) string { _ = "STUB: not implemented"; return nil }
 
 // validateDBMode validates the provided dbMode string.
 func validateDBMode(dbMode dpconf.DBMode, skipCACerts bool) error {
-	switch dbMode {
-	case "", dpconf.DBModeOff:
-		if skipCACerts {
-			return fmt.Errorf("--skip-ca-certificates is not available for use with DB-less Kong instances")
-		}
-	case dpconf.DBModePostgres:
-		return nil
-	default:
-		return fmt.Errorf("%s is not a supported database backend", dbMode)
-	}
+	_ = "STUB: not implemented"
 	return nil
 }
 
@@ -193,49 +82,8 @@ func GetRoots(
 	retryDelay time.Duration,
 	kongClients []*adminapi.Client,
 ) ([]Root, error) {
-	var (
-		roots []Root
-		lock  sync.Mutex
-	)
-
-	eg, ctx := errgroup.WithContext(ctx)
-
-	for _, client := range kongClients {
-		eg.Go(func() error {
-			return retry.Do(
-				func() error {
-					root, err := client.AdminAPIClient().Root(ctx)
-					// Abort if the provided context has been cancelled.
-					if errors.Is(err, context.Canceled) {
-						return retry.Unrecoverable(err)
-					}
-					if err != nil {
-						return err
-					}
-
-					lock.Lock()
-					roots = append(roots, root)
-					lock.Unlock()
-					return nil
-				},
-				retry.Context(ctx),
-				retry.Attempts(retries),
-				retry.Delay(retryDelay),
-				retry.DelayType(retry.FixedDelay),
-				retry.LastErrorOnly(true),
-				retry.OnRetry(func(n uint, err error) {
-					setupLog.Info("Retrying kong admin api client call after error",
-						"retries", fmt.Sprintf("%d/%d", n, retries),
-						"error", err.Error(),
-					)
-				}),
-			)
-		})
-	}
-
-	if err := eg.Wait(); err != nil {
-		return nil, err
-	}
-
-	return roots, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
+
+// Abort if the provided context has been cancelled.

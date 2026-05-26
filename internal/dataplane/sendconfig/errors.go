@@ -15,64 +15,52 @@ type UpdateError struct {
 }
 
 func NewUpdateErrorWithoutResponseBody(resourceFailures []failures.ResourceFailure, err error) UpdateError {
-	return UpdateError{
-		configSize:       mo.None[int](),
-		resourceFailures: resourceFailures,
-		err:              err,
-	}
+	_ = "STUB: not implemented"
+	return *new(UpdateError)
 }
 
 func NewUpdateErrorWithResponseBody(
 	rawResponseBody []byte, configSize mo.Option[int], resourceFailures []failures.ResourceFailure, err error,
 ) UpdateError {
-	return UpdateError{
-		rawResponseBody:  rawResponseBody,
-		configSize:       configSize,
-		resourceFailures: resourceFailures,
-		err:              err,
-	}
+	_ = "STUB: not implemented"
+	return *new(UpdateError)
 }
 
 // Error implements the Error interface. It returns the string value of the err field.
-func (e UpdateError) Error() string {
-	return e.err.Error()
-}
+func (e UpdateError) Error() string { _ = "STUB: not implemented"; return "" }
 
 // RawResponseBody returns the raw HTTP response body from Kong for the failed update if it was captured.
-func (e UpdateError) RawResponseBody() []byte {
-	return e.rawResponseBody
-}
+func (e UpdateError) RawResponseBody() []byte { _ = "STUB: not implemented"; return nil }
 
 // ResourceFailures returns per-resource failures from a Kong configuration update attempt.
 func (e UpdateError) ResourceFailures() []failures.ResourceFailure {
-	return e.resourceFailures
+	_ = "STUB: not implemented"
+	return nil
+
+	// ConfigSize returns the size of the configuration that was attempted to be sent to Kong.
+	// When it's not applicable, returned option type contains mo.None.
 }
 
-// ConfigSize returns the size of the configuration that was attempted to be sent to Kong.
-// When it's not applicable, returned option type contains mo.None.
-func (e UpdateError) ConfigSize() mo.Option[int] {
-	return e.configSize
-}
+func (e UpdateError) ConfigSize() mo.Option[int] { _ = "STUB: not implemented"; return nil }
 
 func (e UpdateError) Unwrap() error {
-	return e.err
+	_ = "STUB: not implemented"
+
+	// ResponseParsingError is an error type that is returned when the response from Kong is not in the expected format.
+	return nil
 }
 
-// ResponseParsingError is an error type that is returned when the response from Kong is not in the expected format.
 type ResponseParsingError struct {
 	responseBody []byte
 }
 
 func NewResponseParsingError(responseBody []byte) ResponseParsingError {
-	return ResponseParsingError{responseBody: responseBody}
+	_ = "STUB: not implemented"
+	return *new(ResponseParsingError)
 }
 
 // Error implements the Error interface.
-func (e ResponseParsingError) Error() string {
-	return "failed to parse Kong error response"
-}
+func (e ResponseParsingError) Error() string { _ = "STUB: not implemented"; return "" }
 
 // ResponseBody returns the raw HTTP response body from Kong that could not be parsed.
-func (e ResponseParsingError) ResponseBody() []byte {
-	return e.responseBody
-}
+func (e ResponseParsingError) ResponseBody() []byte { _ = "STUB: not implemented"; return nil }

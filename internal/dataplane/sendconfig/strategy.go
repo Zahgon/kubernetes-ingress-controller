@@ -4,7 +4,6 @@ import (
 	"context"
 
 	"github.com/go-logr/logr"
-	"github.com/kong/go-database-reconciler/pkg/dump"
 	"github.com/kong/go-database-reconciler/pkg/file"
 	"github.com/kong/go-kong/kong"
 	"github.com/kong/go-kong/kong/custom"
@@ -68,10 +67,8 @@ type DefaultUpdateStrategyResolver struct {
 }
 
 func NewDefaultUpdateStrategyResolver(config Config, logger logr.Logger) DefaultUpdateStrategyResolver {
-	return DefaultUpdateStrategyResolver{
-		config: config,
-		logger: logger,
-	}
+	_ = "STUB: not implemented"
+	return *new(DefaultUpdateStrategyResolver)
 }
 
 // ResolveUpdateStrategy returns an UpdateStrategy based on the client and configuration.
@@ -83,57 +80,17 @@ func (r DefaultUpdateStrategyResolver) ResolveUpdateStrategy(
 	client UpdateClient,
 	diagnostic *diagnostics.Client,
 ) UpdateStrategy {
-	updateStrategy := r.resolveUpdateStrategy(client, diagnostic)
-
-	if clientWithBackoff, ok := client.(UpdateClientWithBackoff); ok {
-		return NewUpdateStrategyWithBackoff(updateStrategy, clientWithBackoff.BackoffStrategy(), r.logger)
-	}
-
-	return updateStrategy
+	_ = "STUB: not implemented"
+	return *new(UpdateStrategy)
 }
 
 func (r DefaultUpdateStrategyResolver) resolveUpdateStrategy(
 	client UpdateClient,
 	diagnostic *diagnostics.Client,
 ) UpdateStrategy {
-	adminAPIClient := client.AdminAPIClient()
-
-	// In case the client communicates with Konnect Admin API, we know it has to use DB-mode. There's no need to check
-	// config.InMemory that is meant for regular Kong Gateway clients.
-	if client.IsKonnect() {
-		concurrency := r.config.KonnectConcurrency
-		if concurrency == 0 {
-			concurrency = r.config.Concurrency
-		}
-		return NewUpdateStrategyDBModeKonnect(
-			adminAPIClient,
-			dump.Config{
-				KonnectControlPlane: client.KonnectControlPlane(),
-			},
-			r.config.Version,
-			concurrency,
-			r.logger,
-		)
-	}
-
-	if !r.config.InMemory {
-		return NewUpdateStrategyDBMode(
-			adminAPIClient,
-			dump.Config{
-				SkipCACerts:     r.config.SkipCACertificates,
-				SelectorTags:    r.config.FilterTags,
-				IncludeLicenses: true,
-			},
-			r.config.Version,
-			r.config.Concurrency,
-			r.logger,
-			WithDiagnostic(diagnostic),
-		)
-	}
-
-	return NewUpdateStrategyInMemory(
-		adminAPIClient,
-		DefaultContentToDBLessConfigConverter{},
-		r.logger,
-	)
+	_ = "STUB: not implemented"
+	return *new(UpdateStrategy)
 }
+
+// In case the client communicates with Konnect Admin API, we know it has to use DB-mode. There's no need to check
+// config.InMemory that is meant for regular Kong Gateway clients.

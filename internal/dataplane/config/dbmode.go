@@ -1,7 +1,5 @@
 package config
 
-import "fmt"
-
 type DBMode string
 
 const (
@@ -9,23 +7,11 @@ const (
 	DBModePostgres DBMode = "postgres"
 )
 
-func NewDBMode(mode string) (DBMode, error) {
-	switch mode {
-	case "", string(DBModeOff):
-		return DBModeOff, nil
-	case string(DBModePostgres):
-		return DBModePostgres, nil
-	}
-	return "", fmt.Errorf("unsupported db mode: %q", mode)
-}
+func NewDBMode(mode string) (DBMode, error) { _ = "STUB: not implemented"; return *new(DBMode), nil }
 
 // IsDBLessMode can be used to detect the proxy mode (db or dbless).
-func (m DBMode) IsDBLessMode() bool {
-	return m == "" || m == DBModeOff
-}
+func (m DBMode) IsDBLessMode() bool { _ = "STUB: not implemented"; return false }
 
 // IsDBBacked returns true if the gateway is DB backed.
 // reverse of IsDBLessMode for readability.
-func (m DBMode) IsDBBacked() bool {
-	return !m.IsDBLessMode()
-}
+func (m DBMode) IsDBBacked() bool { _ = "STUB: not implemented"; return false }

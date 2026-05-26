@@ -1,12 +1,6 @@
 package main
 
 import (
-	"bytes"
-	"fmt"
-	"os"
-	"text/template"
-
-	"github.com/Masterminds/sprig/v3"
 	"github.com/samber/lo"
 )
 
@@ -36,16 +30,6 @@ func main() {
 }
 
 func renderTemplate(templateContent string, outputFile string) error {
-	tpl, err := template.New("tpl").Funcs(sprig.TxtFuncMap()).Parse(templateContent)
-	if err != nil {
-		return fmt.Errorf("failed to parse template for %s: %w", outputFile, err)
-	}
-	contents := &bytes.Buffer{}
-	if err := tpl.Execute(contents, supportedTypes); err != nil {
-		return fmt.Errorf("failed to execute template for %s: %w", outputFile, err)
-	}
-	if err := os.WriteFile(outputFile, contents.Bytes(), 0o600); err != nil {
-		return fmt.Errorf("failed to write file %s: %w", outputFile, err)
-	}
+	_ = "STUB: not implemented"
 	return nil
 }

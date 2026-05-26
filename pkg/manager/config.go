@@ -1,9 +1,6 @@
 package manager
 
 import (
-	"fmt"
-
-	"github.com/kong/kubernetes-ingress-controller/v3/internal/cmd/rootcmd/config"
 	managercfg "github.com/kong/kubernetes-ingress-controller/v3/pkg/manager/config"
 )
 
@@ -14,25 +11,14 @@ import (
 // of that, NewConfig is not implemented in the `pkg/manager/config` package as that would impose a cyclic dependency.
 // We might want to move the default values binding to `pkg/manager/config` in the future and implement NewConfig there.
 func NewConfig(opts ...managercfg.Opt) (managercfg.Config, error) {
-	cfg, err := newDefaultConfig()
-	if err != nil {
-		return managercfg.Config{}, fmt.Errorf("failed to create default manager config: %w", err)
-	}
-
-	// Override default values with the provided options.
-	for _, opt := range opts {
-		opt(&cfg)
-	}
-	return cfg, nil
+	_ = "STUB: not implemented"
+	return *new(managercfg.Config), nil
 }
 
-func newDefaultConfig() (managercfg.Config, error) {
-	// Set default values relying on CLI flags parsing. This is the only intersection of this package with the CLI.
-	cliCfg := config.NewCLIConfig()
-	flags := cliCfg.FlagSet()
-	if err := flags.Parse([]string{}); err != nil {
-		return managercfg.Config{}, fmt.Errorf("failed to parse CLI flags: %w", err)
-	}
+// Override default values with the provided options.
 
-	return *cliCfg.Config, nil
+func newDefaultConfig() (managercfg.Config, error) {
+	_ = "STUB: not implemented"
+	// Set default values relying on CLI flags parsing. This is the only intersection of this package with the CLI.
+	return *new(managercfg.Config), nil
 }

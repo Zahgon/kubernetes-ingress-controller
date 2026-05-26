@@ -1,9 +1,6 @@
 package builder
 
 import (
-	"github.com/samber/lo"
-	gatewayv1 "sigs.k8s.io/gateway-api/apis/v1"
-
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/gatewayapi"
 )
 
@@ -14,45 +11,43 @@ type RouteGroupKindBuilder struct {
 	routeGroupKind gatewayapi.RouteGroupKind
 }
 
-func NewRouteGroupKind() *RouteGroupKindBuilder {
-	return &RouteGroupKindBuilder{
-		routeGroupKind: gatewayapi.RouteGroupKind{
-			Group: lo.ToPtr(gatewayapi.Group(gatewayv1.GroupVersion.Group)),
-		},
-	}
-}
+func NewRouteGroupKind() *RouteGroupKindBuilder { _ = "STUB: not implemented"; return nil }
 
 // Build returns the configured RouteGroupKind.
 func (b *RouteGroupKindBuilder) Build() gatewayapi.RouteGroupKind {
-	return b.routeGroupKind
+	_ = "STUB: not implemented"
+	return *
+
+	// IntoSlice returns the configured RouteGroupKind in a slice.
+	new(gatewayapi.RouteGroupKind)
 }
 
-// IntoSlice returns the configured RouteGroupKind in a slice.
 func (b *RouteGroupKindBuilder) IntoSlice() []gatewayapi.RouteGroupKind {
-	return []gatewayapi.RouteGroupKind{b.routeGroupKind}
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (b *RouteGroupKindBuilder) TCPRoute() *RouteGroupKindBuilder {
-	b.routeGroupKind.Kind = "TCPRoute"
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (b *RouteGroupKindBuilder) HTTPRoute() *RouteGroupKindBuilder {
-	b.routeGroupKind.Kind = "HTTPRoute"
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (b *RouteGroupKindBuilder) UDPRoute() *RouteGroupKindBuilder {
-	b.routeGroupKind.Kind = "UDPRoute"
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (b *RouteGroupKindBuilder) TLSRoute() *RouteGroupKindBuilder {
-	b.routeGroupKind.Kind = "TLSRoute"
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }
 
 func (b *RouteGroupKindBuilder) GRPCRoute() *RouteGroupKindBuilder {
-	b.routeGroupKind.Kind = "GRPCRoute"
-	return b
+	_ = "STUB: not implemented"
+	return nil
 }

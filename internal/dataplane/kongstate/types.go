@@ -1,8 +1,6 @@
 package kongstate
 
 import (
-	"fmt"
-
 	"github.com/kong/go-kong/kong"
 	"sigs.k8s.io/controller-runtime/pkg/client"
 )
@@ -31,17 +29,7 @@ type PortDef struct {
 
 const ImplicitPort = "implicitPort"
 
-func (p *PortDef) CanonicalString() string {
-	switch p.Mode {
-	case PortModeByNumber:
-		return fmt.Sprintf("%d", p.Number)
-	case PortModeByName:
-		return p.Name
-	case PortModeImplicit:
-		return ImplicitPort
-	}
-	return ImplicitPort
-}
+func (p *PortDef) CanonicalString() string { _ = "STUB: not implemented"; return "" }
 
 // Target is a wrapper around Target object in Kong.
 type Target struct {
@@ -55,16 +43,8 @@ type Certificate struct {
 
 // SanitizedCopy returns a shallow copy with sensitive values redacted best-effort.
 func (c *Certificate) SanitizedCopy() Certificate {
-	return Certificate{
-		kong.Certificate{
-			ID:        c.ID,
-			Cert:      c.Cert,
-			Key:       redactedString,
-			CreatedAt: c.CreatedAt,
-			SNIs:      c.SNIs,
-			Tags:      c.Tags,
-		},
-	}
+	_ = "STUB: not implemented"
+	return *new(Certificate)
 }
 
 // Plugin represents a plugin Object in Kong.
@@ -73,9 +53,4 @@ type Plugin struct {
 	K8sParent client.Object
 }
 
-func (p Plugin) DeepCopy() Plugin {
-	return Plugin{
-		Plugin:    *p.Plugin.DeepCopy(),
-		K8sParent: p.K8sParent,
-	}
-}
+func (p Plugin) DeepCopy() Plugin { _ = "STUB: not implemented"; return *new(Plugin) }

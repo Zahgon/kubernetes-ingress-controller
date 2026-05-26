@@ -15,13 +15,13 @@ type UpdateStrategy struct {
 }
 
 func (m *UpdateStrategy) Update(_ context.Context, targetContent sendconfig.ContentWithHash) (n mo.Option[int], err error) {
-	return m.onUpdate(targetContent)
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 func (m *UpdateStrategy) MetricsProtocol() metrics.Protocol {
-	return metrics.ProtocolDBLess
+	_ = "STUB: not implemented"
+	return *new(metrics.Protocol)
 }
 
-func (m *UpdateStrategy) Type() string {
-	return "Mock"
-}
+func (m *UpdateStrategy) Type() string { _ = "STUB: not implemented"; return "" }

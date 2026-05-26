@@ -21,65 +21,50 @@ type instance struct {
 }
 
 func newInstance(in ManagerInstance, logger logr.Logger) (*instance, error) {
-	hash, err := managercfg.Hash(in.Config())
-	if err != nil {
-		return nil, err
-	}
-
-	return &instance{
-		logger:  logger.WithValues("instanceID", in.ID()),
-		in:      in,
-		cfgHash: hash,
-		stopCh:  make(chan struct{}),
-	}, nil
+	_ = "STUB: not implemented"
+	return nil, nil
 }
 
 // Stop stops the instance. Only its first call has an effect.
 func (i *instance) Stop() {
+	_ = "STUB: not implemented"
 	// Close stopCh only once as otherwise it would panic.
-	i.stopOnce.Do(func() {
-		close(i.stopCh)
-	})
+	return
 }
 
 // StopChannel returns a channel one can use to wait for the instance to stop.
 func (i *instance) StopChannel() <-chan struct{} {
-	return i.stopCh
+	_ = "STUB: not implemented"
+
+	// Config returns the configuration of the instance.
+	return nil
 }
 
-// Config returns the configuration of the instance.
 func (i *instance) Config() managercfg.Config {
-	return i.in.Config()
+	_ = "STUB: not implemented"
+	return *
+
+	// ConfigHash returns a hash of the instance's configuration.
+	new(managercfg.Config)
 }
 
-// ConfigHash returns a hash of the instance's configuration.
 func (i *instance) ConfigHash() string {
-	return i.cfgHash
+	_ = "STUB: not implemented"
+
+	// Run runs the instance in a goroutine and blocks until the instance is stopped or the context is done.
+	return ""
 }
 
-// Run runs the instance in a goroutine and blocks until the instance is stopped or the context is done.
-func (i *instance) Run(ctx context.Context) {
-	ctx, cancel := context.WithCancel(ctx)
-	go func() {
-		if err := i.in.Run(ctx); err != nil {
-			i.logger.Error(err, "Instance exited with an error")
-		}
-	}()
+func (i *instance) Run(ctx context.Context) { _ = "STUB: not implemented"; return }
 
-	defer cancel() // Cancel the context once the parent context is done or the instance is stopped.
-	select {
-	case <-ctx.Done():
-	case <-i.stopCh:
-	}
-}
+// Cancel the context once the parent context is done or the instance is stopped.
 
 // DiagnosticsHandler returns an HTTP handler that exposes diagnostics information for this instance. It can return
 // nil if the instance does not expose diagnostics information.
 func (i *instance) DiagnosticsHandler() http.Handler {
-	return i.in.DiagnosticsHandler()
+	_ = "STUB: not implemented"
+	return *new(http.Handler)
 }
 
 // IsReady returns an error if the instance is not ready.
-func (i *instance) IsReady() error {
-	return i.in.IsReady()
-}
+func (i *instance) IsReady() error { _ = "STUB: not implemented"; return nil }

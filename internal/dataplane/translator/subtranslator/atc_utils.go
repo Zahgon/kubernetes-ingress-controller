@@ -1,8 +1,6 @@
 package subtranslator
 
 import (
-	"strings"
-
 	"github.com/kong/kubernetes-ingress-controller/v3/internal/dataplane/translator/atc"
 )
 
@@ -46,19 +44,10 @@ const (
 // - wildcard hosts, starting with exactly one *
 // - precise hosts, otherwise.
 func hostMatcherFromHosts(hosts []string) atc.Matcher {
-	matchers := make([]atc.Matcher, 0, len(hosts))
-	for _, host := range hosts {
-		if !validHosts.MatchString(host) {
-			continue
-		}
-
-		if after, ok := strings.CutPrefix(host, "*"); ok {
-			// wildcard match on hosts (like *.foo.com), genreate a suffix match.
-			matchers = append(matchers, atc.NewPrediacteHTTPHost(atc.OpSuffixMatch, after))
-		} else {
-			// exact match on hosts, generate an exact match.
-			matchers = append(matchers, atc.NewPrediacteHTTPHost(atc.OpEqual, host))
-		}
-	}
-	return atc.Or(matchers...)
+	_ = "STUB: not implemented"
+	return *new(atc.Matcher)
 }
+
+// wildcard match on hosts (like *.foo.com), genreate a suffix match.
+
+// exact match on hosts, generate an exact match.

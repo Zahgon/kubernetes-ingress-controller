@@ -31,14 +31,4 @@ const (
 // GetFeatureGatesDefaults returns the default values for all feature gates.
 //
 // NOTE: if you're adding a new feature gate, it needs to be added here.
-func GetFeatureGatesDefaults() FeatureGates {
-	return map[string]bool{
-		GatewayAlphaFeature:               false,
-		FillIDsFeature:                    true,
-		RewriteURIsFeature:                false,
-		KongServiceFacadeFeature:          false,
-		SanitizeKonnectConfigDumpsFeature: true,
-		FallbackConfigurationFeature:      false,
-		KongCustomEntityFeature:           true,
-	}
-}
+func GetFeatureGatesDefaults() FeatureGates { _ = "STUB: not implemented"; return *new(FeatureGates) }
